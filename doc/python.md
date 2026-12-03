@@ -15,33 +15,30 @@ The Python package provides four different interfaces for working with the eviDe
 
 - a high-level API based on `Run`
 - a low-level API based on direct `Device` access
-- a command line interface for scripting and operational use
+- direct and Agent-based command line interfaces for scripting and operational use
 - a Python-based REST API for integration with external software
 
 ## 2. Version
 
-This documentation describes Python package version `0.10.0`.
+This documentation describes Python package version `0.12.0`.
 
 ## 3. Installation
 
 To install the published wheel directly from the documentation site, use:
 
 ```bash
-python -m pip install https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.10.0-py3-none-any.whl
+python -m pip install https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.12.0-py3-none-any.whl
 ```
 
 or download it
 
-[`hse_evidense-0.10.0-py3-none-any.whl`](https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.10.0-py3-none-any.whl){ download="hse_evidense-0.10.0-py3-none-any.whl" }
+[`hse_evidense-0.12.0-py3-none-any.whl`](https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.12.0-py3-none-any.whl){ download="hse_evidense-0.12.0-py3-none-any.whl" }
 
 
 Runtime dependency:
 
-- `pyserial>=3.5`
-
-Optional REST dependencies:
-
 - `fastapi>=0.110`
+- `pyserial>=3.5`
 - `uvicorn>=0.29`
 
 After installation, the Python CLI is available as:
@@ -50,28 +47,28 @@ After installation, the Python CLI is available as:
 evidense --help
 ```
 
+The Agent-based CLI uses the same command structure:
+
+```bash
+evidense-ctl --help
+```
+
 The package can also be started directly as a module:
 
 ```bash
 python -m hse.evidense --help
 ```
 
-The REST API can be started as:
+The REST API dependencies are installed with the package. Start the API with:
 
 ```bash
-python -m pip install "hse-evidense[rest] @ https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.10.0-py3-none-any.whl"
-```
-
-Then start it with:
-
-```bash
-evidense-rest --host 127.0.0.1 --port 8000
+evidense-agent --host 127.0.0.1 --port 8000
 ```
 
 or
 
 ```bash
-python -m hse.evidense.rest_server --host 127.0.0.1 --port 8000
+python -m hse.evidense.agent --host 127.0.0.1 --port 8000
 ```
 
 Recommended setup:
@@ -95,6 +92,7 @@ Typical use cases:
 Main characteristics:
 
 - built around the `Run` class
+- uses firmware-controlled AutoMeasure as the standard measurement path
 - hides most of the step-by-step device interaction
 - suitable for standard operational workflows
 
@@ -109,7 +107,7 @@ Use the low-level API if you need full control over the measurement sequence.
 Typical use cases:
 
 - custom application logic
-- explicit control of baseline, air, and sample steps
+- explicit manual control of baseline, air, and sample steps
 - direct access to device information and raw measurements
 - advanced integrations that should not depend on the `Run` state machine
 
@@ -137,7 +135,8 @@ Typical use cases:
 Main characteristics:
 
 - available as `evidense` or `python -m hse.evidense`
-- supports device info, self-test, empty-check, run management, and kit handling
+- supports device info, self-test, empty-check, run management, and blank correction profile handling
+- supports AutoMeasure for standard scripted workflows
 - suitable for scripting and service workflows
 
 See:
@@ -158,7 +157,7 @@ Typical use cases:
 Main characteristics:
 
 - implemented in Python with `FastAPI`
-- exposes the Python CLI workflow through HTTP endpoints
+- exposes the AutoMeasure workflow through HTTP endpoints
 - supports single-device and multi-device addressing
 - returns structured JSON responses
 

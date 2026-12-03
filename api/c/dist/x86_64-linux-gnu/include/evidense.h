@@ -43,6 +43,36 @@ typedef enum
     ERROR_EVI_LEVELLING_FAILED = ERROR_EVI_USER /**< Levelling process failed. */
 } ErrorEviDense_t;
 
+/** @brief Progress markers reported by the automatic measurement controller. */
+typedef enum
+{
+    AUTO_MEASUREMENT_PROGRESS_OFF = 0,
+    AUTO_MEASUREMENT_PROGRESS_ON = 1,
+    AUTO_MEASUREMENT_PROGRESS_CUVETTE_INSERTION_DETECTED = 2,
+    AUTO_MEASUREMENT_PROGRESS_START_MEASURING = 3,
+    AUTO_MEASUREMENT_PROGRESS_DONE_MEASURING = 4,
+} AutoMeasurementProgress_t;
+
+/** @brief Results reported by the automatic measurement controller. */
+typedef enum
+{
+    AUTO_MEASUREMENT_RESULT_UNDEFINED = 0,
+    AUTO_MEASUREMENT_RESULT_IN_PROGRESS = 1,
+    AUTO_MEASUREMENT_RESULT_SUCCESS = 2,
+    AUTO_MEASUREMENT_RESULT_TIMEOUT_OVERALL = 3,
+    AUTO_MEASUREMENT_RESULT_REMOVED_WHILE_WAITING = 4,
+    AUTO_MEASUREMENT_RESULT_STOPPED = 5,
+    AUTO_MEASUREMENT_RESULT_SIGNAL_LEVEL_MISMATCH = 6,
+    AUTO_MEASUREMENT_RESULT_CUVETTE_GUIDE_IS_NOT_EMPTY = 7,
+} AutoMeasurementResult_t;
+
+/** @brief Current progress marker and result of an automatic measurement. */
+typedef struct
+{
+    AutoMeasurementProgress_t progress;
+    AutoMeasurementResult_t result;
+} AutoMeasurementStatus_t;
+
 /** @name Self-Test Flags
  *  @brief Bit flags for the fluorescence self-test components.
  *  @{
@@ -80,6 +110,72 @@ DLLEXPORT Error_t eviDenseMeasure(Evi_t *self, SingleMeasurement_t * measurement
  * @return An error code indicating the result of the operation.
  */
 DLLEXPORT Error_t eviDenseBaseline(Evi_t *self, SingleMeasurement_t * measurement);
+
+/**
+ * @brief Starts automatic measurement with the standard timing values and events disabled.
+ *
+ * The C transport opens a connection for every command and therefore does not
+ * dispatch asynchronous protocol events. Use
+ * eviDenseAutoMeasureStartWithOptions() to enable events when the caller owns
+ * an event-capable transport.
+ *
+ * @param self Pointer to the device instance.
+ * @param status Receives the status returned by the firmware.
+ * @return Error code describing the command outcome.
+ */
+DLLEXPORT Error_t eviDenseAutoMeasureStart(Evi_t *self, AutoMeasurementStatus_t *status);
+
+/**
+ * @brief Starts automatic measurement with explicit timing and event reporting.
+ *
+ * @param self Pointer to the device instance.
+ * @param waitBeforeMeasurementMs Delay after insertion detection, in milliseconds.
+ * @param autoOffTimeoutMs Maximum duration of the measurement cycle, in milliseconds.
+ * @param eventsEnabled Whether the firmware emits asynchronous ``* U`` progress events.
+ * @param status Receives the status returned by the firmware.
+ * @return Error code describing the command outcome.
+ */
+DLLEXPORT Error_t eviDenseAutoMeasureStartWithOptions(
+    Evi_t *self,
+    uint32_t waitBeforeMeasurementMs,
+    uint32_t autoOffTimeoutMs,
+    bool eventsEnabled,
+    AutoMeasurementStatus_t *status);
+
+/**
+ * @brief Stops automatic measurement.
+ *
+ * @param self Pointer to the device instance.
+ * @param status Receives the status returned by the firmware.
+ * @return Error code describing the command outcome.
+ */
+DLLEXPORT Error_t eviDenseAutoMeasureStop(Evi_t *self, AutoMeasurementStatus_t *status);
+
+/**
+ * @brief Reads the current automatic measurement status.
+ *
+ * @param self Pointer to the device instance.
+ * @param status Receives the status returned by the firmware.
+ * @return Error code describing the command outcome.
+ */
+DLLEXPORT Error_t eviDenseAutoMeasureStatus(Evi_t *self, AutoMeasurementStatus_t *status);
+
+/**
+ * @brief Polls automatic-measurement status until the controller is off.
+ *
+ * The function returns ERROR_EVI_TIMEOUT when @p timeoutMs elapses while the
+ * automatic measurement is still running. In that case @p status contains the
+ * most recently received status.
+ *
+ * @param self Pointer to the device instance.
+ * @param timeoutMs Maximum time to wait, in milliseconds.
+ * @param status Receives the final or most recently received status.
+ * @return Error code describing the polling outcome.
+ */
+DLLEXPORT Error_t eviDenseAutoMeasureWaitForCompletion(
+    Evi_t *self,
+    uint32_t timeoutMs,
+    AutoMeasurementStatus_t *status);
 
 /**
  * @brief Performs the levelling process for dense fluorescence measurements.

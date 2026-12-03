@@ -40,7 +40,8 @@ The currently implemented top-level commands are parsed in [`main()`][cli-main-a
 - `selftest`
 - `checkempty`
 - `run`
-- `kit`
+- `blank-correction-profile`
+- `automeasure`
 
 ## 5. Main Commands
 
@@ -102,7 +103,7 @@ Subcommands:
 
 - `init NR_OF_BLANKS`
 - `measure [COMMENT]`
-- `addkit KIT_FILE`
+- `import-blank-correction-profile PROFILE_FILE`
 - `export`
 
 Key options:
@@ -111,53 +112,62 @@ Key options:
 - `--file`
 - `--no_purity_ratio_260_280_correction True|False` on `run init`
 
-Examples:
-
-```bash
-python -m hse.evidense run init 2
-# The liquid handler aspirates at least 10 uL from the current blank or sample well.
-# The liquid handler picks up a cuvette with the tip and moves above the cuvette guide.
-# Start the baseline measurement for blank 1.
-python -m hse.evidense run measure
-# Move the cuvette into the cuvette guide and start the air measurement for blank 1.
-python -m hse.evidense run measure
-# Dispense the liquid into the cuvette and start the sample measurement for blank 1.
-python -m hse.evidense run measure "blank 1"
-# Aspirate the liquid back into the tip, leave the cuvette guide, and discard tip plus cuvette.
-
-# Repeat the same sequence for blank 2.
-python -m hse.evidense run measure
-python -m hse.evidense run measure
-python -m hse.evidense run measure "blank 2"
-
-# Repeat the same sequence for sample 1.
-python -m hse.evidense run measure
-python -m hse.evidense run measure
-python -m hse.evidense run measure "sample 1"
-
-# Repeat the same sequence for sample 2.
-python -m hse.evidense run measure
-python -m hse.evidense run measure
-python -m hse.evidense run measure "sample 2"
-python -m hse.evidense run addkit factors.json
-python -m hse.evidense run export
-```
+`run measure` is the advanced, manual state-machine operation. It advances from baseline to air to sample; use [`automeasure`](#56-automeasure) for the standard workflow.
 
 `run` uses a saved state file so the workflow can continue across invocations.
 
-### 5.5 `kit`
+To reuse blank correction from a previous run, initialize a run with `0` blank measurements and import a profile before measuring samples:
 
-Creates kit files from the active run state.
+```bash
+python -m hse.evidense run init 0
+python -m hse.evidense run import-blank-correction-profile blank-correction-profile.json
+```
 
-Currently documented subcommand:
+### 5.5 `blank-correction-profile`
 
-- `kit create`
+Creates blank-correction profile files.
+
+Subcommand:
+
+- `blank-correction-profile create FILE1 [FILE2]`
+
+With one file argument, the command exports blank correction from the active run to `FILE1`. With two file arguments, it creates a profile from run data in `FILE1` and writes it to `FILE2`.
 
 Examples:
 
 ```bash
-python -m hse.evidense kit create kit.json
-python -m hse.evidense kit create kit.json --comment "Batch A"
+python -m hse.evidense blank-correction-profile create blank-correction-profile.json
+python -m hse.evidense blank-correction-profile create blank-correction-profile.json --comment "Batch A"
+python -m hse.evidense blank-correction-profile create run-data.json blank-correction-profile.json
+```
+
+### 5.6 `automeasure`
+
+Controls firmware-triggered automatic measurements for the active run. This is the standard measurement workflow; the run must be initialized first.
+
+Operations:
+
+- `baseline`: acquires the baseline required before automatic measurement
+- `start`: enables automatic measurement
+- `status`: reads the current automatic-measurement status
+- `wait`: waits for completion; `--timeout-ms` defaults to `60000`
+- `result`: stores the retained automatic measurement and prints newly calculated results
+- `stop`: stops automatic measurement
+
+For each blank and sample, confirm that the cuvette guide is empty, acquire a new baseline, and then start AutoMeasure. The liquid handler inserts the empty cuvette, dispenses the liquid, waits for the configured settling delay, and removes the cuvette. `wait` exits successfully only when the terminal result is `success`; call `result` only then.
+
+Example for one blank or sample (repeat the cycle for each blank and sample):
+
+```bash
+python -m hse.evidense run --working-dir .\data init 2
+# Confirm that the cuvette guide is empty before starting the cycle.
+python -m hse.evidense checkempty
+python -m hse.evidense automeasure --working-dir .\data baseline
+python -m hse.evidense automeasure --working-dir .\data start
+# The liquid handler aspirates the blank or sample, picks up and inserts an
+# empty cuvette, dispenses the liquid, waits for settling, and removes it.
+python -m hse.evidense automeasure --working-dir .\data --timeout-ms 60000 wait
+python -m hse.evidense automeasure --working-dir .\data result
 ```
 
 ## 6. Output Formats
@@ -168,13 +178,14 @@ The Python CLI supports:
 - JSON output for commands that offer `--json`
 - file output for commands such as `selftest --file`
 - persisted JSON and CSV files through the `run` workflow
+- JSON status and result output from `automeasure`
 
 Logging behavior:
 
 - with `--debug`, errors are shown on stderr with traceback
 - otherwise logs are written to `evidense.log` in the working directory
 
-For `run` and `kit`, the working directory defaults to the current directory.
+For `run`, `blank-correction-profile`, and `automeasure`, the working directory defaults to the current directory.
 
 ## 7. Typical Examples
 
@@ -196,34 +207,20 @@ Check whether the cuvette guide is empty:
 python -m hse.evidense --device SN0010 checkempty
 ```
 
-Execute the same blank-and-sample workflow via the CLI:
+Execute the standard AutoMeasure workflow via the CLI:
 
 ```bash
 python -m hse.evidense run --working-dir .\data init 2
-# The liquid handler aspirates at least 10 uL from the current blank or sample well.
-# The liquid handler picks up a cuvette with the tip and moves above the cuvette guide.
-# Start the baseline measurement for blank 1.
-python -m hse.evidense run --working-dir .\data measure
-# Move the cuvette into the cuvette guide and start the air measurement for blank 1.
-python -m hse.evidense run --working-dir .\data measure
-# Dispense the liquid into the cuvette and start the sample measurement for blank 1.
-python -m hse.evidense run --working-dir .\data measure "blank 1"
-# Aspirate the liquid back into the tip, leave the cuvette guide, and discard tip plus cuvette.
+# Repeat this check/baseline/start/wait/result cycle for blank 1, blank 2,
+# sample 1, and sample 2. The handler performs the physical liquid transfer
+# and cuvette motion between start and wait.
+python -m hse.evidense checkempty
+python -m hse.evidense automeasure --working-dir .\data baseline
+python -m hse.evidense automeasure --working-dir .\data start
+python -m hse.evidense automeasure --working-dir .\data --timeout-ms 60000 wait
+python -m hse.evidense automeasure --working-dir .\data result
 
-# Repeat the same sequence for blank 2.
-python -m hse.evidense run --working-dir .\data measure
-python -m hse.evidense run --working-dir .\data measure
-python -m hse.evidense run --working-dir .\data measure "blank 2"
-
-# Repeat the same sequence for sample 1.
-python -m hse.evidense run --working-dir .\data measure
-python -m hse.evidense run --working-dir .\data measure
-python -m hse.evidense run --working-dir .\data measure "sample 1"
-
-# Repeat the same sequence for sample 2.
-python -m hse.evidense run --working-dir .\data measure
-python -m hse.evidense run --working-dir .\data measure
-python -m hse.evidense run --working-dir .\data measure "sample 2"
+# Repeat the preceding five commands for blank 2, sample 1, and sample 2.
 python -m hse.evidense run --working-dir .\data export
 ```
 

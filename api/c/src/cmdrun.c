@@ -5,19 +5,16 @@
 #include "cmdsave.h"
 #include "commonindex.h"
 #include "evidenseindex.h"
-#include "measurement.h"
 #include "cmdexport.h"
 #include "cJSON.h"
 #include "json.h"
 #include "dict.h"
 #include "printerror.h"
+#include "runcontext.h"
 #include "helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <time.h>
-#include <stdarg.h>
 
 #if defined(_WIN64) || defined(_WIN32)
 #else
@@ -40,11 +37,6 @@ typedef enum
 #define DICT_CONTEXT_NROFBLANKS           "nrOfBlanks"
 #define DICT_CONTEXT_STATE                "state"
 #define DICT_CONTEXT_DATA_FILE            "dataFile"
-#define DICT_CONTEXT_COUNT                "count"
-#define DICT_CONTEXT_LOG                  "log"
-#define DICT_CONTEXT_LOG_TIME             "time"
-#define DICT_CONTEXT_LOG_TEXT             "text"
-
 #define DICT_CONTEXT_DATA                 "data"
 
 #define DICT_CONTEXT_DATA_BASELINE        "baseline"
@@ -79,51 +71,6 @@ static cJSON * contextLoad(char * filename)
         json  = cJSON_CreateObject();
     }
     return json;
-}
-
-static void contextSave(cJSON * context, char * filename)
-{
-    FILE* fout   = 0;
-    char* buffer = NULL;
-
-    fout = fopen(filename, "w");
-
-    buffer = cJSON_Print(context);
-    if(buffer != NULL)
-    {
-        fwrite(buffer, strlen(buffer), 1, fout);
-        free(buffer);
-    }
-
-    fclose(fout);
-}
-
-static void contextAddLog(cJSON * context, const char * text, ...)
-{
-    char * ts  = malloc_timeStamp(TimeStampTypeISO8601);
-
-    va_list args;
-    va_start(args, text);
-
-    char * msg = malloc_vprintf(text, args);
-    va_end(args);
-
-    cJSON * cTime = cJSON_CreateString(ts);
-    cJSON * cText = cJSON_CreateString(msg);
-    cJSON * item  = cJSON_CreateObject();
-
-    cJSON_AddItemToObject(item, DICT_CONTEXT_LOG_TIME, cTime);
-    cJSON_AddItemToObject(item, DICT_CONTEXT_LOG_TEXT, cText);
-
-    cJSON * log = cJSON_GetObjectItem(context, DICT_CONTEXT_LOG);
-    if(log == NULL)
-    {
-        log = cJSON_CreateArray();
-        cJSON_AddItemToObject(context, DICT_CONTEXT_LOG, log);
-    }
-    cJSON_AddItemToArray(log, item);
-    free(msg);
-    free(ts);
 }
 
 static void contextSetNumber(cJSON * context, const char * string, double number)
@@ -165,37 +112,9 @@ static void contextSetString(cJSON * context, const char * string, const char * 
     }
 }
 
-static const char * contextGetString(cJSON * context, const char * string)
-{
-    cJSON * o = cJSON_GetObjectItem(context, string);
-    if(o == NULL)
-    {
-        return "";
-    }
-    else
-    {
-        return cJSON_GetStringValue(o);
-    }
-}
-
-static void contextSetCount(cJSON * context, int count)
-{
-    contextSetNumber(context, DICT_CONTEXT_COUNT, count);
-}
-
-static int contextGetCount(cJSON * context)
-{
-    return (int)contextGetNumber(context, DICT_CONTEXT_COUNT);
-}
-
 static void contextSetNrOfBlanks(cJSON * context, int nrOfBlanks)
 {
     contextSetNumber(context, DICT_CONTEXT_NROFBLANKS, nrOfBlanks);
-}
-
-static int contextGetNrOfBlanks(cJSON * context)
-{
-    return contextGetNumber(context, DICT_CONTEXT_NROFBLANKS);
 }
 
 static void contextSetState(cJSON * context, int state)
@@ -211,11 +130,6 @@ static int contextGetState(cJSON * context)
 static void contextSetDataFile(cJSON * context, const char * file)
 {
     contextSetString(context, DICT_CONTEXT_DATA_FILE, file);
-}
-
-static const char *  contextGetDataFile(cJSON * context)
-{
-    return contextGetString(context, DICT_CONTEXT_DATA_FILE);
 }
 
 static void contextSetSingleMeasurement(cJSON * context, const char * string, const SingleMeasurement_t * singleMeasurement)
@@ -258,52 +172,6 @@ static void contextGetSingleMeasurement(cJSON * context, const char * string, Si
 
     cJSON * oSingleMeasurement = cJSON_GetObjectItem(o, string);
     singleMeasurement_fromJson(oSingleMeasurement, singleMeasurement);
-}
-
-static void dataAddMeasurement(Evi_t* self, cJSON * context, const SingleMeasurement_t * baseline, const SingleMeasurement_t * air, const SingleMeasurement_t * sample, const char * comment, bool append)
-{
-    const char * file = contextGetDataFile(context);
-    cJSON * data = dataLoadJson(self, file, append);
-
-    cJSON* oMeasurements = cJSON_GetObjectItem(data, DICT_MEASUREMENTS);
-    cJSON* obj = cJSON_CreateObject();
-    cJSON_AddItemToObject(obj, DICT_BASELINE, singleMeasurement_toJson(baseline));
-    cJSON_AddItemToObject(obj, DICT_AIR, singleMeasurement_toJson(air));
-    cJSON_AddItemToObject(obj, DICT_SAMPLE, singleMeasurement_toJson(sample));
-
-    {
-        char * ts = malloc_timeStamp(TimeStampTypeISO8601);
-        cJSON_AddItemToObject(obj, DICT_DATE_TIME, cJSON_CreateString(ts));
-        free(ts);
-    }
-
-    cJSON * log = cJSON_CreateArray();
-
-    char line[EVI_MAX_LINE_LENGTH];
-    Error_t ret  = ERROR_EVI_OK;
-    while(ret == ERROR_EVI_OK)
-    {
-        ret = eviLogging(self, line, sizeof(line));
-        if(ret == ERROR_EVI_OK)
-        {
-            cJSON_AddItemToArray(log, cJSON_CreateString(line));
-        }
-    }
-
-    if(log)
-    {
-        cJSON_AddItemToObject(obj, DICT_LOGGING, log);
-    }
-
-    if(comment)
-    {
-        cJSON_AddItemToObject(obj, DICT_COMMENT, cJSON_CreateString(comment));
-    }
-
-    cJSON_AddItemToArray(oMeasurements, obj);
-
-    json_saveToFile(file, data);
-    cJSON_Delete(data);
 }
 
 static void dataSetNumber(cJSON * parent, const char * key, double value)
@@ -376,41 +244,7 @@ static Error_t dataWriteCenterWavelength280(Evi_t * self, const char * file)
     return ERROR_EVI_OK;
 }
 
-static char * createComment(cJSON * context)
-{
-    int count = contextGetCount(context);
-    int nrOfBlanks = contextGetNrOfBlanks(context);
-
-    if(count < nrOfBlanks)
-    {
-        return malloc_printf("Blank #%d", count + 1);
-    }
-    else
-    {
-        return malloc_printf("Sample #%d", count - nrOfBlanks + 1);
-    }
-}
-
-static void reCalculate(cJSON * context, Options_t * options)
-{
-    cJSON *json = json_loadFromFile(contextGetDataFile(context));
-    if (json != NULL)
-    {
-        cJSON *oMeasurements = cJSON_GetObjectItem(json, DICT_MEASUREMENTS);
-        Parameters_t  parameters = parametersCreate();
-        parametersApplyAdjustmentsFromJson(json, &parameters);
-        parameters.blanksStart = contextGetNrOfBlanks(context);
-        parameters.blanksEnd = 0;
-        bool ret = measurement_calculate(oMeasurements, &parameters);
-        if(ret == true)
-        {
-            json_saveToFile(contextGetDataFile(context), json);
-        }
-        cJSON_Delete(json);
-    }
-}
-
-static Error_t measure(Evi_t* self, cJSON * context, Options_t * options, const char * comment)
+static Error_t measure(Evi_t* self, cJSON * context, const char * comment)
 {
     Error_t ret  = ERROR_EVI_OK;
 
@@ -429,7 +263,7 @@ static Error_t measure(Evi_t* self, cJSON * context, Options_t * options, const 
             {
                 printError(ret, NULL);
             }
-            contextAddLog(context, "measure() baseline ret:%i", ret);
+            runContextAddLog(context, "measure() baseline ret:%i", ret);
             contextSetState(context, StateAir);
         }
         break;
@@ -447,7 +281,7 @@ static Error_t measure(Evi_t* self, cJSON * context, Options_t * options, const 
             {
                 printError(ret, NULL);
             }
-            contextAddLog(context, "measure() air ret:%i", ret);
+            runContextAddLog(context, "measure() air ret:%i", ret);
             contextSetState(context, StateSample);
         }
         break;
@@ -466,10 +300,10 @@ static Error_t measure(Evi_t* self, cJSON * context, Options_t * options, const 
                 char * _comment = NULL;
                 if(comment == NULL)
                 {
-                    _comment = createComment(context);
+                    _comment = runContextCreateComment(context);
                 }
 
-                dataAddMeasurement(self, context, &baseline, &air, &sample, comment ? comment : _comment, true);
+                runContextAddMeasurement(self, context, &baseline, &air, &sample, comment ? comment : _comment, true);
 
                 if(_comment != NULL)
                 {
@@ -482,22 +316,21 @@ static Error_t measure(Evi_t* self, cJSON * context, Options_t * options, const 
             {
                 printError(ret, NULL);
             }
-            contextAddLog(context, "measure() sample ret:%i", ret);
+            runContextAddLog(context, "measure() sample ret:%i", ret);
             contextSetState(context, StateBaseline);
-            contextSetCount(context, contextGetCount(context) + 1);
+            runContextSetCount(context, runContextGetCount(context) + 1);
         }
         break;
 
         default:
-            contextAddLog(context, "measure() wrong state:%i", contextGetState(context));
+            runContextAddLog(context, "measure() wrong state:%i", contextGetState(context));
             break;
     }
 
-    reCalculate(context, options);
+    runContextRecalculate(context);
 
     return ret;
 }
-
 Error_t cmdRun(Evi_t* self, int argcCmd, char** argvCmd)
 {
     Error_t ret  = ERROR_EVI_OK;
@@ -601,7 +434,7 @@ Error_t cmdRun(Evi_t* self, int argcCmd, char** argvCmd)
 
                     context = contextCreate(context);
                     contextSetNrOfBlanks(context, atoi(argvCmdSave[1]));
-                    contextSetCount(context, 0);
+                    runContextSetCount(context, 0);
                     contextSetState(context, StateBaseline);
 
                     if(options.filename_data == NULL)
@@ -628,26 +461,26 @@ Error_t cmdRun(Evi_t* self, int argcCmd, char** argvCmd)
                         contextSetDataFile(context, options.filename_data);
                     }
 
-                    ret = dataInitializeFile(self, contextGetDataFile(context));
-                    contextAddLog(context, "Initialize data file ret:%i", ret);
+                    ret = dataInitializeFile(self, runContextGetDataFile(context));
+                    runContextAddLog(context, "Initialize data file ret:%i", ret);
 
                     if((ret == ERROR_EVI_OK) && (noPurityRatio260280Correction == false))
                     {
-                        ret = dataWriteCenterWavelength280(self, contextGetDataFile(context));
-                        contextAddLog(context, "Read center wavelength 280 ret:%i", ret);
+                        ret = dataWriteCenterWavelength280(self, runContextGetDataFile(context));
+                        runContextAddLog(context, "Read center wavelength 280 ret:%i", ret);
                     }
                     else
                     {
-                        contextAddLog(context, "Skipped center wavelength 280 correction");
+                        runContextAddLog(context, "Skipped center wavelength 280 correction");
                     }
 
-                    contextAddLog(context, "Created");
+                    runContextAddLog(context, "Created");
                     loggingClear(self);
                     if(ret == ERROR_EVI_OK)
                     {
-                        fprintf_s(stdout, "Run initialized with %i blanks.\n", contextGetNrOfBlanks(context));
+                        fprintf_s(stdout, "Run initialized with %i blanks.\n", runContextGetNrOfBlanks(context));
                         fprintf_s(stdout, "State stored in %s.\n", options.filename_state);
-                        fprintf_s(stdout, "Data stored in %s.\n", contextGetDataFile(context));
+                        fprintf_s(stdout, "Data stored in %s.\n", runContextGetDataFile(context));
                     }
                     else
                     {
@@ -666,13 +499,13 @@ Error_t cmdRun(Evi_t* self, int argcCmd, char** argvCmd)
                 {
                     comment = argvCmdSave[1];
                 }
-                measure(self, context, &options, comment);
+                measure(self, context, comment);
             }
             else if(strcmp(argvCmdSave[0], "checkempty") == 0)
             {
                 bool empty = 0;
                 ret = eviDenseIsCuvetteHolderEmpty(self, &empty);
-                contextAddLog(context, "check empty ret:%i empty:%i", ret, empty);
+                runContextAddLog(context, "check empty ret:%i empty:%i", ret, empty);
                 if(ret == ERROR_EVI_OK)
                 {
                     if(empty == 0)
@@ -686,7 +519,7 @@ Error_t cmdRun(Evi_t* self, int argcCmd, char** argvCmd)
                 ExportOptions_t options = {};
                 options.delimiter = ';';
                 options.mode      = MODE_MEASUREMENT;
-                options.filenameJson = (char*)contextGetDataFile(context);
+                options.filenameJson = (char*)runContextGetDataFile(context);
                 options.filenameCsv  =  malloc_replace_suffix(options.filenameJson, "csv");
                 ret = exportData(&options);
                 free(options.filenameCsv);
@@ -701,7 +534,7 @@ Error_t cmdRun(Evi_t* self, int argcCmd, char** argvCmd)
             ret = printError(ERROR_EVI_UNKOWN_COMMAND_LINE_ARGUMENT, NULL);
         }
 
-        contextSave(context, options.filename_state);
+        runContextSave(context, options.filename_state);
         cJSON_Delete(context);
     }
 

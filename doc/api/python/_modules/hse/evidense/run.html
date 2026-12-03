@@ -37,15 +37,16 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">DictKeys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoMeasurementProgress</span><span class="p">,</span> <span class="n">DictKeys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.device</span><span class="w"> </span><span class="kn">import</span> <span class="n">Device</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.devicesettings</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeviceSettings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.kit</span><span class="w"> </span><span class="kn">import</span> <span class="n">Kit</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.measurement</span><span class="w"> </span><span class="kn">import</span> <span class="n">Factors</span><span class="p">,</span> <span class="n">Measurement</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.blank_correction_profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">BlankCorrectionProfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.measurement</span><span class="w"> </span><span class="kn">import</span> <span class="n">BlankCorrection</span><span class="p">,</span> <span class="n">Measurement</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.quadruple</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quadruple</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.singlemeasurement</span><span class="w"> </span><span class="kn">import</span> <span class="n">SingleMeasurement</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">StorageMeasurement</span>
@@ -99,65 +100,76 @@
             <span class="n">filename</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_safe_device_log_value</span><span class="p">(</span><span class="n">device</span><span class="p">),</span>
             <span class="n">no_purity_ratio_260_280_correction</span><span class="p">,</span>
-            <span class="n">add_device_info</span><span class="p">,</span>
+            <span class="n">add_device_info</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span>  <span class="o">=</span> <span class="n">nr_of_blanks</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span> <span class="o">=</span> <span class="n">nr_of_blanks</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_owns_device</span> <span class="o">=</span> <span class="kc">False</span>
-        <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">str</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">device</span>     <span class="o">=</span> <span class="n">Device</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_owns_device</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">device</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">device</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">str</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="n">Device</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_owns_device</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="n">device</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">device</span>     <span class="o">=</span> <span class="n">device</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">device</span>     <span class="o">=</span> <span class="n">Device</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_owns_device</span> <span class="o">=</span> <span class="kc">True</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_count</span>         <span class="o">=</span> <span class="mi">0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_state</span>         <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">BASELINE</span>
-                
-        <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">filename</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span>  <span class="o">=</span> <span class="n">filename</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span>  <span class="o">=</span> <span class="s2">"evidense-</span><span class="si">{}</span><span class="s2">-</span><span class="si">{}</span><span class="s2">.json"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">serial_number</span><span class="p">(),</span> <span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y_%m_</span><span class="si">%d</span><span class="s2">_%H_%M_%S"</span><span class="p">))</span>
-            
-        <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span>
-            
-        <span class="bp">self</span><span class="o">.</span><span class="n">storage</span>        <span class="o">=</span> <span class="n">StorageMeasurement</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span>       <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span>      <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_air</span>           <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span>        <span class="o">=</span> <span class="kc">None</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">device</span> <span class="o">=</span> <span class="n">Device</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_owns_device</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_count</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">BASELINE</span>
 
-        <span class="k">if</span> <span class="n">add_device_info</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_device_info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_dict</span><span class="p">(</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">PARAMETERS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="p">())</span>
+            <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">filename</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span> <span class="o">=</span> <span class="n">filename</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span> <span class="o">=</span> <span class="s2">"evidense-</span><span class="si">{}</span><span class="s2">-</span><span class="si">{}</span><span class="s2">.json"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">serial_number</span><span class="p">(),</span> <span class="n">now</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y_%m_</span><span class="si">%d</span><span class="s2">_%H_%M_%S"</span><span class="p">)</span>
+                <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_no_purity_ratio_260_280_correction</span> <span class="o">=</span> <span class="n">no_purity_ratio_260_280_correction</span>
-        
-        <span class="k">if</span> <span class="n">no_purity_ratio_260_280_correction</span> <span class="o">==</span> <span class="kc">False</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span> <span class="o">=</span> <span class="n">DeviceSettings</span><span class="o">.</span><span class="n">from_device</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_dict</span><span class="p">(</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">ADJUSTMENTS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span><span class="o">.</span><span class="n">to_json</span><span class="p">())</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">storage</span> <span class="o">=</span> <span class="n">StorageMeasurement</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_air</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span> <span class="o">=</span> <span class="kc">None</span>
+
+            <span class="k">if</span> <span class="n">add_device_info</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_device_info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_dict</span><span class="p">(</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">PARAMETERS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="p">())</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">_no_purity_ratio_260_280_correction</span> <span class="o">=</span> <span class="n">no_purity_ratio_260_280_correction</span>
+            <span class="k">if</span> <span class="n">no_purity_ratio_260_280_correction</span> <span class="o">==</span> <span class="kc">False</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span> <span class="o">=</span> <span class="n">DeviceSettings</span><span class="o">.</span><span class="n">from_device</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_dict</span><span class="p">(</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">ADJUSTMENTS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span><span class="o">.</span><span class="n">to_json</span><span class="p">())</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+            <span class="c1"># A context manager cannot call __exit__ when __init__ itself</span>
+            <span class="c1"># fails. Release a newly opened serial connection here instead.</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Run.__init__ cleanup failed"</span><span class="p">)</span>
+            <span class="k">raise</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.__init__ exit: filename=</span><span class="si">%r</span><span class="s2"> device=</span><span class="si">%r</span><span class="s2"> state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> has_factors=</span><span class="si">%s</span><span class="s2"> add_device_info=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Run.__init__ exit: filename=</span><span class="si">%r</span><span class="s2"> device=</span><span class="si">%r</span><span class="s2"> state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2"> add_device_info=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_safe_device_log_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_count</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="n">add_device_info</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">add_device_info</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="n">ret</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">ret</span><span class="p">[</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">NR_OF_BLANKS</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span><span class="p">:</span>
-            <span class="n">ret</span><span class="p">[</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">FACTORS</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span><span class="o">.</span><span class="n">to_json</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span><span class="p">:</span>
+            <span class="n">ret</span><span class="p">[</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">BLANK_CORRECTION</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span><span class="o">.</span><span class="n">to_json</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">ret</span><span class="p">[</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">FACTORS</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">ret</span><span class="p">[</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">BLANK_CORRECTION</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="n">ret</span>
     
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -219,10 +231,10 @@
         <span class="n">run</span><span class="o">.</span><span class="n">_baseline</span>  <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">_measurement_from_json</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"baseline"</span><span class="p">))</span>
         <span class="n">run</span><span class="o">.</span><span class="n">_air</span>       <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">_measurement_from_json</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"air"</span><span class="p">))</span>
         <span class="n">run</span><span class="o">.</span><span class="n">_sample</span>    <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">_measurement_from_json</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">))</span>
-        <span class="k">if</span> <span class="s2">"factors"</span> <span class="ow">in</span> <span class="n">state</span> <span class="ow">and</span> <span class="n">state</span><span class="p">[</span><span class="s2">"factors"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">run</span><span class="o">.</span><span class="n">_factors</span> <span class="o">=</span> <span class="n">Factors</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"factors"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="s2">"blank_correction"</span> <span class="ow">in</span> <span class="n">state</span> <span class="ow">and</span> <span class="n">state</span><span class="p">[</span><span class="s2">"blank_correction"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="o">=</span> <span class="n">BlankCorrection</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"blank_correction"</span><span class="p">])</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">run</span><span class="o">.</span><span class="n">_factors</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">measurement_filename</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">measurement_filename</span><span class="p">):</span>
             <span class="n">run</span><span class="o">.</span><span class="n">storage</span> <span class="o">=</span> <span class="n">StorageMeasurement</span><span class="p">(</span><span class="n">measurement_filename</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
@@ -230,12 +242,12 @@
 
         <span class="n">run</span><span class="o">.</span><span class="n">re_calculate</span><span class="p">()</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.load_state exit: resolved_filename=</span><span class="si">%r</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2"> state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> has_factors=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Run.load_state exit: resolved_filename=</span><span class="si">%r</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2"> state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">filename</span><span class="p">,</span>
             <span class="n">measurement_filename</span><span class="p">,</span>
             <span class="n">run</span><span class="o">.</span><span class="n">_state</span><span class="p">,</span>
             <span class="n">run</span><span class="o">.</span><span class="n">_count</span><span class="p">,</span>
-            <span class="n">run</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
             <span class="nb">len</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">storage</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">run</span></div>
@@ -246,18 +258,18 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">save_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Persist the current run state and measurement storage."""</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.save_state entry: filename=</span><span class="si">%r</span><span class="s2"> state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2"> has_factors=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Run.save_state entry: filename=</span><span class="si">%r</span><span class="s2"> state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">filename</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_count</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">filename</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_state_filename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">factors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span><span class="o">.</span><span class="n">to_json</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">blank_correction</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span><span class="o">.</span><span class="n">to_json</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">factors</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">blank_correction</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">state</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"filename"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">,</span>
             <span class="s2">"nr_of_blanks"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span><span class="p">,</span>
@@ -267,7 +279,7 @@
             <span class="s2">"baseline"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_measurement_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span><span class="p">),</span>
             <span class="s2">"air"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_measurement_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_air</span><span class="p">),</span>
             <span class="s2">"sample"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_measurement_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">),</span>
-            <span class="s2">"factors"</span><span class="p">:</span> <span class="n">factors</span><span class="p">,</span>
+            <span class="s2">"blank_correction"</span><span class="p">:</span> <span class="n">blank_correction</span><span class="p">,</span>
             <span class="s2">"no_purity_ratio_260_280_correction"</span> <span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_no_purity_ratio_260_280_correction</span>
         <span class="p">}</span>
 
@@ -288,34 +300,37 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">re_calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>        
 <span class="w">        </span><span class="sd">"""Recalculate factors and missing results from the current storage."""</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.re_calculate entry: nr_of_blanks=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2"> has_factors=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Run.re_calculate entry: nr_of_blanks=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span><span class="p">,</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="p">),</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">factors</span>          <span class="o">=</span> <span class="n">Factors</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">blank_correction</span> <span class="o">=</span> <span class="n">BlankCorrection</span><span class="p">()</span>
             <span class="n">count</span>            <span class="o">=</span> <span class="mf">0.0</span>
             <span class="n">one</span>              <span class="o">=</span> <span class="mf">1.0</span>
-            <span class="n">a_buffer_blank</span>   <span class="o">=</span> <span class="n">Quadruple</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
-            <span class="n">f</span>                <span class="o">=</span> <span class="n">Quadruple</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
         
             <span class="k">for</span> <span class="n">measurement</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">measurements</span><span class="p">()[</span><span class="mi">0</span><span class="p">:</span><span class="bp">self</span><span class="o">.</span><span class="n">nr_of_blanks</span><span class="p">:]:</span>
-                <span class="n">factors</span>          <span class="o">=</span> <span class="n">factors</span> <span class="o">+</span> <span class="n">measurement</span><span class="o">.</span><span class="n">factors</span><span class="p">()</span>
+                <span class="n">blank_correction</span> <span class="o">=</span> <span class="n">blank_correction</span> <span class="o">+</span> <span class="n">measurement</span><span class="o">.</span><span class="n">blank_correction</span><span class="p">()</span>
                 <span class="n">count</span>            <span class="o">=</span> <span class="n">count</span> <span class="o">+</span> <span class="n">one</span>
     
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span>        <span class="o">=</span> <span class="n">factors</span> <span class="o">/</span> <span class="n">count</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="o">=</span> <span class="n">blank_correction</span> <span class="o">/</span> <span class="n">count</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_dict</span><span class="p">(</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">PARAMETERS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="p">())</span>
             
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">new_results</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="p">:</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">entry</span><span class="o">.</span><span class="n">has_results</span><span class="p">():</span>
-                    <span class="n">entry</span><span class="o">.</span><span class="n">apply_results</span><span class="p">(</span><span class="n">factors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span><span class="p">,</span> <span class="n">device_settings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span><span class="p">)</span>
+                    <span class="n">new_results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">apply_results</span><span class="p">(</span>
+                        <span class="n">blank_correction</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span><span class="p">,</span>
+                        <span class="n">device_settings</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_device_settings</span><span class="p">,</span>
+                    <span class="p">))</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.re_calculate exit: has_factors=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"Run.re_calculate exit: has_blank_correction=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="p">),</span>
-        <span class="p">)</span></div>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">new_results</span></div>
 
 
 <div class="viewcode-block" id="Run.measure">
@@ -336,29 +351,33 @@
         <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">BASELINE</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">baseline</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">AIR</span>                        
+            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">AIR</span>
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">AIR</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_air</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">measure</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">SAMPLE</span>
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">SAMPLE</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">measure</span><span class="p">()</span>
-            <span class="n">measurement</span> <span class="o">=</span> <span class="n">Measurement</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_air</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">)</span>
+            <span class="n">measurement</span> <span class="o">=</span> <span class="n">Measurement</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_air</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">,</span>
+            <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">State</span><span class="o">.</span><span class="n">BASELINE</span>
             
             <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">measurement</span><span class="p">,</span> <span class="n">comment</span><span class="p">,</span> <span class="n">logging</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">logging</span><span class="p">())</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">re_calculate</span><span class="p">()</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">re_calculate</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_count</span> <span class="o">+</span> <span class="mi">1</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.measure exit: next_state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2"> has_factors=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Run.measure exit: next_state=</span><span class="si">%s</span><span class="s2"> count=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_count</span><span class="p">,</span>
             <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="p">),</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="p">)</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">results</span></div>
 
-    
+
 <div class="viewcode-block" id="Run.check_empty">
 <a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.check_empty">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">check_empty</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -378,50 +397,131 @@
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.export_as_csv exit: measurement_filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span></div>
 
         
-<div class="viewcode-block" id="Run.export_as_kit">
-<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.export_as_kit">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">export_as_kit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">comment</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Export the current factors as a kit JSON file."""</span>
+<div class="viewcode-block" id="Run.export_as_blank_correction_profile">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.export_as_blank_correction_profile">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">export_as_blank_correction_profile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">comment</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Export the current blank correction as a profile JSON file."""</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.export_as_kit entry: filename=</span><span class="si">%r</span><span class="s2"> comment=</span><span class="si">%r</span><span class="s2"> has_factors=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Run.export_as_blank_correction_profile entry: filename=</span><span class="si">%r</span><span class="s2"> comment=</span><span class="si">%r</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">filename</span><span class="p">,</span>
             <span class="n">comment</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">kit</span> <span class="o">=</span> <span class="n">Kit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_factors</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span>
-        <span class="n">kit</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.export_as_kit exit: filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span></div>
+        <span class="n">profile</span> <span class="o">=</span> <span class="n">BlankCorrectionProfile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span>
+        <span class="n">profile</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.export_as_blank_correction_profile exit: filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span></div>
 
         
-<div class="viewcode-block" id="Run.import_kit">
-<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.import_kit">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">import_kit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Import factors from a kit JSON file."""</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.import_kit entry: filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
-        <span class="n">kit</span> <span class="o">=</span> <span class="n">Kit</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">import_kit_content</span><span class="p">(</span><span class="n">kit</span><span class="o">.</span><span class="n">to_json</span><span class="p">())</span>
+<div class="viewcode-block" id="Run.import_blank_correction_profile">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.import_blank_correction_profile">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">import_blank_correction_profile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Import a blank correction profile from a JSON file."""</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.import_blank_correction_profile entry: filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+        <span class="n">profile</span> <span class="o">=</span> <span class="n">BlankCorrectionProfile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">import_blank_correction_profile_content</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">to_json</span><span class="p">())</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.import_kit exit: filename=</span><span class="si">%r</span><span class="s2"> has_factors=</span><span class="si">%s</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Run.import_blank_correction_profile exit: filename=</span><span class="si">%r</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">filename</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Run.import_kit_content">
-<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.import_kit_content">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">import_kit_content</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Import factors from an in-memory kit JSON dictionary."""</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.import_kit_content entry"</span><span class="p">)</span>
-        <span class="n">kit</span> <span class="o">=</span> <span class="n">Kit</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="o">=</span> <span class="n">kit</span><span class="o">.</span><span class="n">factors</span>
+<div class="viewcode-block" id="Run.import_blank_correction_profile_content">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.import_blank_correction_profile_content">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">import_blank_correction_profile_content</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Import an in-memory blank correction profile JSON dictionary."""</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.import_blank_correction_profile_content entry"</span><span class="p">)</span>
+        <span class="n">profile</span> <span class="o">=</span> <span class="n">BlankCorrectionProfile</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">blank_correction</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">add_dict</span><span class="p">(</span><span class="n">DictKeys</span><span class="o">.</span><span class="n">PARAMETERS</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Run.import_kit_content exit: has_factors=</span><span class="si">%s</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"Run.import_blank_correction_profile_content exit: has_blank_correction=</span><span class="si">%s</span><span class="s2"> measurement_filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">,</span>
         <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Run.auto_measure_baseline">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.auto_measure_baseline">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_baseline</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Acquire the baseline required for automatic measurement."""</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.auto_measure_baseline entry: measurement_filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">baseline</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Run.auto_measure_baseline exit: measurement_filename=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">auto_measure_status</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Run.auto_measure_start">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.auto_measure_start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">wait_before_measurement_ms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">auto_off_timeout_ms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">events_enabled</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Start automatic measurement."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">auto_measure_start</span><span class="p">(</span>
+            <span class="n">wait_before_measurement_ms</span><span class="o">=</span><span class="n">wait_before_measurement_ms</span><span class="p">,</span>
+            <span class="n">auto_off_timeout_ms</span><span class="o">=</span><span class="n">auto_off_timeout_ms</span><span class="p">,</span>
+            <span class="n">events_enabled</span><span class="o">=</span><span class="n">events_enabled</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Run.auto_measure_stop">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.auto_measure_stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Stop the automatic measurement sequence."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">auto_measure_stop</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Run.auto_measure_status">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.auto_measure_status">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_status</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the current automatic measurement firmware status."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">auto_measure_status</span><span class="p">()</span></div>
+
+        
+<div class="viewcode-block" id="Run.auto_measurement_result">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.auto_measurement_result">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measurement_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">comment</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Store retained values and return the newly calculated result or None."""</span>
+        <span class="n">last_measurements</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">last_measurements</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">last_measurements</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_air</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span> <span class="o">=</span> <span class="n">last_measurements</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected three stored measurements, got </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">last_measurements</span><span class="p">)))</span>
+            
+        <span class="n">measurement</span> <span class="o">=</span> <span class="n">Measurement</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_baseline</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_air</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_sample</span><span class="p">,</span>
+            <span class="n">comment</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">measurement</span><span class="p">,</span> <span class="n">comment</span><span class="p">,</span> <span class="n">logging</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">logging</span><span class="p">())</span>
+
+        <span class="n">results</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">re_calculate</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_count</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+            <span class="s2">"Run.auto_measurement_result exit: count=</span><span class="si">%s</span><span class="s2"> storage_len=</span><span class="si">%s</span><span class="s2"> has_blank_correction=</span><span class="si">%s</span><span class="s2"> result=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_count</span><span class="p">,</span>
+            <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">results</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">results</span></div>
+
+    
+<div class="viewcode-block" id="Run.auto_measurement_wait_for_completion">
+<a class="viewcode-back" href="../../../hse.evidense.run.html#hse.evidense.Run.auto_measurement_wait_for_completion">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measurement_wait_for_completion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout_ms</span><span class="o">=</span><span class="mi">60000</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Wait for automatic measurement completion and return its final status."""</span>
+        <span class="k">if</span> <span class="n">timeout_ms</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"timeout_ms must not be negative"</span><span class="p">)</span>
+
+        <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">timeout_ms</span> <span class="o">/</span> <span class="mf">1000.0</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_measure_status</span><span class="p">()</span>
+        <span class="k">while</span> <span class="n">status</span><span class="o">.</span><span class="n">progress</span> <span class="o">!=</span> <span class="n">AutoMeasurementProgress</span><span class="o">.</span><span class="n">OFF</span> <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span><span class="p">:</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_measure_status</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">status</span></div>
 </div>
 
 </pre></div>
@@ -480,7 +580,7 @@
       &#169;.
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
     </div>

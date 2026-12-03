@@ -65,20 +65,22 @@ public class StorageMeasurementEntry(Measurement measurement, String? comment = 
     }
 
     /// <summary>
-    /// Applies the calculated results based on given correction factors.
+    /// Applies calculated results based on the supplied blank correction.
     /// Updates the JSON node representation if available.
     /// </summary>
-    /// <param name="factors">The correction factors to apply.</param>
+    /// <param name="blankCorrection">The blank correction to apply.</param>
     /// <remarks>
     /// When the entry was loaded from JSON (<see cref="Node"/> != <c>null</c>), the computed results are
     /// written back into that JSON node under <c>"results"</c>.
     /// </remarks> 
-    public void ApplyResults(Factors factors, DeviceSettings? deviceSettings = null)
+    public Results ApplyResults(BlankCorrection blankCorrection, DeviceSettings? deviceSettings = null)
     {
+        Results = Measurement.Results(blankCorrection, deviceSettings: deviceSettings);
         if (Node != null)
         {
-            Node[Dict.RESULTS] = Measurement.Results(factors, deviceSettings: deviceSettings).ToJson();
+            Node[Dict.RESULTS] = Results.ToJson();
         }
+        return Results;
     }
 
     /// <summary>

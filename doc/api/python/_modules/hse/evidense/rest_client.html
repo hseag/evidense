@@ -70,7 +70,7 @@
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/v1/device/</span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_run_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
-        <span class="n">encoded</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">run_id</span><span class="p">)</span>
+        <span class="n">encoded</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">run_id</span><span class="p">),</span> <span class="n">safe</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">suffix</span><span class="p">:</span>
             <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/v1/runs/</span><span class="si">{</span><span class="n">encoded</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/v1/runs/</span><span class="si">{</span><span class="n">encoded</span><span class="si">}</span><span class="s2">"</span>
@@ -185,6 +185,13 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/v1/runs"</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span></div>
 
 
+<div class="viewcode-block" id="RestClient.run_list">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.run_list">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_list</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return persisted runs, newest updated run first."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"GET"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/v1/runs"</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="RestClient.run_get">
 <a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.run_get">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">):</span>
@@ -198,16 +205,68 @@
 <span class="w">        </span><span class="sd">"""Execute the next step of a run state machine.</span>
 
 <span class="sd">        The first call performs the baseline step, the second call performs</span>
-<span class="sd">        the air step, and the third call performs the sample step.</span>
+<span class="sd">        the air step, and the third call performs the sample step. The</span>
+<span class="sd">        response always contains ``results``, an empty list when no newly</span>
+<span class="sd">        calculated results are available.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"measure"</span><span class="p">),</span> <span class="p">{</span><span class="s2">"comment"</span><span class="p">:</span> <span class="n">comment</span><span class="p">})</span></div>
 
 
-<div class="viewcode-block" id="RestClient.run_addkit">
-<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.run_addkit">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_addkit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">,</span> <span class="n">kit</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Import a kit into an active run."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"kit/import"</span><span class="p">),</span> <span class="p">{</span><span class="s2">"kit"</span><span class="p">:</span> <span class="n">kit</span><span class="p">})</span></div>
+<div class="viewcode-block" id="RestClient.run_last_measurements">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.run_last_measurements">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_last_measurements</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Store retained measurements and return the ``results`` list."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span>
+            <span class="s2">"POST"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"last-measurements"</span><span class="p">),</span>
+            <span class="p">{</span><span class="s2">"comment"</span><span class="p">:</span> <span class="n">comment</span><span class="p">},</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RestClient.auto_measurement_result">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.auto_measurement_result">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measurement_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Store the completed automatic measurement and return its results."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_last_measurements</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RestClient.auto_measure_baseline">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.auto_measure_baseline">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_baseline</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Acquire the baseline required before automatic measurement starts."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"auto-measure/baseline"</span><span class="p">),</span> <span class="p">{})</span></div>
+
+
+<div class="viewcode-block" id="RestClient.auto_measure_start">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.auto_measure_start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Enable automatic measurement without acquiring a new baseline."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"auto-measure/start"</span><span class="p">),</span> <span class="p">{})</span></div>
+
+
+<div class="viewcode-block" id="RestClient.auto_measure_stop">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.auto_measure_stop">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Stop automatic measurement."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"auto-measure/stop"</span><span class="p">),</span> <span class="p">{})</span></div>
+
+
+<div class="viewcode-block" id="RestClient.auto_measure_status">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.auto_measure_status">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return the current firmware auto-measure state and result."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"GET"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"auto-measure/status"</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="RestClient.run_import_blank_correction_profile">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.run_import_blank_correction_profile">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_import_blank_correction_profile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_id</span><span class="p">,</span> <span class="n">blank_correction_profile</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Import a blank correction profile into an active run."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span>
+            <span class="s2">"POST"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"blank-correction-profile/import"</span><span class="p">),</span>
+            <span class="p">{</span><span class="s2">"blank_correction_profile"</span><span class="p">:</span> <span class="n">blank_correction_profile</span><span class="p">},</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="RestClient.run_export_csv">
@@ -224,21 +283,21 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"GET"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_path</span><span class="p">(</span><span class="n">run_id</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">))</span></div>
 
 
-<div class="viewcode-block" id="RestClient.kit_create">
-<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.kit_create">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">kit_create</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Create a kit from JSON run data.</span>
+<div class="viewcode-block" id="RestClient.blank_correction_profile_create">
+<a class="viewcode-back" href="../../../hse.evidense.rest_client.html#hse.evidense.rest_client.RestClient.blank_correction_profile_create">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">blank_correction_profile_create</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create a blank correction profile from JSON run data.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            data: Full JSON data file content of a completed or partially</span>
 <span class="sd">                completed run.</span>
-<span class="sd">            comment: Optional comment stored in the generated kit.</span>
+<span class="sd">            comment: Optional comment stored in the generated profile.</span>
 <span class="sd">        """</span>
         <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"data"</span><span class="p">:</span> <span class="n">data</span><span class="p">,</span>
             <span class="s2">"comment"</span><span class="p">:</span> <span class="n">comment</span><span class="p">,</span>
         <span class="p">}</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/v1/kits"</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request_json</span><span class="p">(</span><span class="s2">"POST"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="si">}</span><span class="s2">/api/v1/blank-correction-profiles"</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span></div>
 </div>
 
 </pre></div>
@@ -297,7 +356,7 @@
       &#169;.
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
     </div>

@@ -70,7 +70,7 @@ def build_parser():
             "  python -m hse.evidense --device SN0010 checkempty\n"
             "  python -m hse.evidense --device SN0010 run init 3\n"
             "  python -m hse.evidense run measure \"sample A\"\n"
-            "  python -m hse.evidense kit create kit.json"
+            "  python -m hse.evidense blank-correction-profile create profile.json"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -150,57 +150,57 @@ def build_parser():
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    kit_parser = subparsers.add_parser(
-        "kit",
-        help="Create kit files from the active run",
+    profile_parser = subparsers.add_parser(
+        "blank-correction-profile",
+        help="Create blank correction profile files from the active run",
         description=(
-            "Create kit files from the active run state.\n"
-            "The command loads the persisted run state and exports its factors into a kit JSON file."
+            "Create blank correction profile files from the active run state.\n"
+            "The command loads the persisted run state and exports its blank correction into a profile JSON file."
         ),
         epilog=(
             "Examples:\n"
-            "  python -m hse.evidense kit create kit.json\n"
-            "  python -m hse.evidense kit create kit.json --comment \"Batch A\"\n"
-            "  python -m hse.evidense kit create file1.json file2.json --comment \"TODO\"\n"
-            "  python -m hse.evidense --device SN0010 kit create factors.json"
+            "  python -m hse.evidense blank-correction-profile create profile.json\n"
+            "  python -m hse.evidense blank-correction-profile create profile.json --comment \"Batch A\"\n"
+            "  python -m hse.evidense blank-correction-profile create file1.json file2.json --comment \"TODO\"\n"
+            "  python -m hse.evidense --device SN0010 blank-correction-profile create profile.json"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    kit_parser.add_argument(
+    profile_parser.add_argument(
         "--working-dir",
         default=".",
         help="Working directory (default: .)",
     )
-    kit_subparsers = kit_parser.add_subparsers(dest="kit_command", required=True)
+    profile_subparsers = profile_parser.add_subparsers(dest="profile_command", required=True)
 
-    kit_create_parser = kit_subparsers.add_parser(
+    profile_create_parser = profile_subparsers.add_parser(
         "create",
-        help="Create a kit from the active run",
+        help="Create a blank correction profile from the active run",
         description=(
-            "Create a kit JSON file from the active run state.\n"
-            "With one file argument the command exports the current run factors into that kit file.\n"
+            "Create a blank correction profile JSON file from the active run state.\n"
+            "With one file argument the command exports the current run blank correction into that profile file.\n"
             "With two file arguments a placeholder branch is used for later implementation."
         ),
         epilog=(
             "Examples:\n"
-            "  python -m hse.evidense kit create kit.json\n"
-            "  python -m hse.evidense kit create kit.json --comment \"Batch A\"\n"
-            "  python -m hse.evidense kit create file1.json file2.json --comment \"TODO\""
+            "  python -m hse.evidense blank-correction-profile create profile.json\n"
+            "  python -m hse.evidense blank-correction-profile create profile.json --comment \"Batch A\"\n"
+            "  python -m hse.evidense blank-correction-profile create file1.json file2.json --comment \"TODO\""
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    kit_create_parser.add_argument(
+    profile_create_parser.add_argument(
         "file1",
         help="Primary file argument",
     )
-    kit_create_parser.add_argument(
+    profile_create_parser.add_argument(
         "file2",
         nargs="?",
         help="Optional secondary file argument",
     )
-    kit_create_parser.add_argument(
+    profile_create_parser.add_argument(
         "--comment",
-        help="Optional kit comment",
+        help="Optional blank correction profile comment",
     )
 
     run_parser = subparsers.add_parser(
@@ -215,7 +215,7 @@ def build_parser():
             "  python -m hse.evidense run init 3\n"
             "  python -m hse.evidense run --working-dir .\\data init 3\n"
             "  python -m hse.evidense run measure \"sample A\"\n"
-            "  python -m hse.evidense run addkit factors.json\n"
+            "  python -m hse.evidense run import-blank-correction-profile profile.json\n"
             "  python -m hse.evidense run export"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -296,24 +296,54 @@ def build_parser():
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    run_kit_parser = run_subparsers.add_parser(
-        "addkit",
-        help="Import a kit into the active run",
+    run_profile_parser = run_subparsers.add_parser(
+        "import-blank-correction-profile",
+        help="Import a blank correction profile into the active run",
         description=(
-            "Import factors from a kit JSON file into the active run.\n"
-            "The active run state is loaded first and then updated with the imported kit."
+            "Import a blank correction profile JSON file into the active run.\n"
+            "The active run state is loaded first and then updated with the imported profile."
         ),
         epilog=(
             "Examples:\n"
-            "  python -m hse.evidense run addkit factors.json\n"
-            "  python -m hse.evidense run --working-dir .\\data addkit kit.json\n"
-            "  python -m hse.evidense run --file run.json addkit .\\kits\\factors.json"
+            "  python -m hse.evidense run import-blank-correction-profile profile.json\n"
+            "  python -m hse.evidense run --working-dir .\\data import-blank-correction-profile profile.json\n"
+            "  python -m hse.evidense run --file run.json import-blank-correction-profile .\\profiles\\profile.json"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    run_kit_parser.add_argument(
-        "kit_file",
-        help="Kit JSON file",
+    run_profile_parser.add_argument(
+        "profile_file",
+        help="Blank correction profile JSON file",
+    )
+
+    automeasure_parser = subparsers.add_parser(
+        "automeasure",
+        help="Control automatic measurements for the active run",
+        description=(
+            "Control firmware-triggered automatic measurements for the active run.\n"
+            "The run must be initialized before using this command."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    automeasure_parser.add_argument(
+        "--working-dir",
+        default=".",
+        help="Working directory (default: .)",
+    )
+    automeasure_parser.add_argument(
+        "--file",
+        help="Data file",
+    )
+    automeasure_parser.add_argument(
+        "--timeout-ms",
+        type=int,
+        default=60000,
+        help="Maximum wait time for the wait operation in milliseconds (default: 60000)",
+    )
+    automeasure_parser.add_argument(
+        "operation",
+        choices=["baseline", "start", "stop", "status", "wait", "result"],
+        help="Auto-measure operation",
     )
 
     return parser
@@ -389,9 +419,9 @@ def cmd_run(args):
         )
         return 0
 
-    if args.run_command == "addkit":
-        service.add_kit_to_run(
-            args.kit_file,
+    if args.run_command == "import-blank-correction-profile":
+        service.add_blank_correction_profile_to_run(
+            args.profile_file,
             working_dir=args.working_dir,
             filename=args.file,
             device=args.device,
@@ -406,9 +436,9 @@ def cmd_run(args):
     return 0
 
 
-def cmd_kit(args):
-    if args.kit_command == "create":
-        service.create_kit(
+def cmd_blank_correction_profile(args):
+    if args.profile_command == "create":
+        service.create_blank_correction_profile(
             working_dir=args.working_dir,
             device=args.device,
             file1=args.file1,
@@ -418,6 +448,41 @@ def cmd_kit(args):
         return 0
 
     return 1
+
+
+def cmd_automeasure(args):
+    operations = {
+        "baseline": service.auto_measure_baseline,
+        "start": service.auto_measure_start,
+        "stop": service.auto_measure_stop,
+        "status": service.auto_measure_status,
+    }
+    if args.operation == "result":
+        snapshot = service.auto_measurement_result(
+            working_dir=args.working_dir,
+            filename=args.file,
+            device=args.device,
+        )
+        print(json.dumps(snapshot["results"], indent=2))
+        return 0
+
+    if args.operation == "wait":
+        snapshot = service.auto_measurement_wait_for_completion(
+            working_dir=args.working_dir,
+            filename=args.file,
+            device=args.device,
+            timeout_ms=args.timeout_ms,
+        )
+        print(json.dumps(snapshot["auto_measurement"], indent=2))
+        return 0 if snapshot["auto_measurement"]["result"] == "success" else 1
+
+    snapshot = operations[args.operation](
+        working_dir=args.working_dir,
+        filename=args.file,
+        device=args.device,
+    )
+    print(json.dumps(snapshot["auto_measurement"], indent=2))
+    return 0
 
 
 def main(argv=None):
@@ -432,8 +497,10 @@ def main(argv=None):
             return cmd_selftest(args)
         if args.command == "checkempty":
             return cmd_checkempty(args)
-        if args.command == "kit":
-            return cmd_kit(args)
+        if args.command == "blank-correction-profile":
+            return cmd_blank_correction_profile(args)
+        if args.command == "automeasure":
+            return cmd_automeasure(args)
         return cmd_run(args)
     except Exception as exc:
         print("Error: {}".format(exc), file=sys.stderr)

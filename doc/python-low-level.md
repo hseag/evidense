@@ -4,6 +4,7 @@
 
 This chapter describes the low-level Python API.
 It intentionally does not use the [`Run`][run-api] class, because the goal is to show the explicit device workflow.
+For standard liquid-handler integrations, use `Run` with AutoMeasure instead; the explicit baseline, air, and sample sequence in this chapter is an advanced manual workflow.
 
 ## 2. Installation and Python Variants
 
@@ -26,14 +27,14 @@ Import path:
 ```python
 from hse.evidense.device import Device
 from hse.evidense.devicesettings import DeviceSettings
-from hse.evidense.measurement import Factors, Measurement
+from hse.evidense.measurement import BlankCorrection, Measurement
 from hse.evidense.storage import StorageMeasurement
 ```
 
 Important low-level [`Device`][device-api] methods:
 
 - [`Device(device=None)`][device-api] opens a physical device
-- [`Device.find_device()`][device-finddevice-api] searches for connected devices
+- [`device.find_device()`][device-finddevice-api] searches for connected devices
 - [`Device.serial_number()`][device-serial-api]
 - [`Device.firmware_version()`][device-fw-api]
 - [`Device.production_number()`][device-prod-api]
@@ -50,70 +51,76 @@ The following example demonstrates the full low-level workflow without [`Run`][r
 ```python
 from hse.evidense.device import Device
 from hse.evidense.devicesettings import DeviceSettings
-from hse.evidense.measurement import Factors, Measurement
+from hse.evidense.measurement import BlankCorrection, Measurement
 from hse.evidense.storage import StorageMeasurement
 
 
 def main():
-    device = Device()
-    settings = DeviceSettings.from_device(device)
-    storage = StorageMeasurement()
-    storage.add_device_info(device, comment="low-level example")
+    with Device() as device:
+        settings = DeviceSettings.from_device(device)
+        storage = StorageMeasurement()
+        storage.add_device_info(device, comment="low-level example")
 
-    print("serial:", device.serial_number())
-    print("firmware:", device.firmware_version())
+        print("serial:", device.serial_number())
+        print("firmware:", device.firmware_version())
 
-    selftest = device.selftest()
-    if selftest.has_problems():
-        raise RuntimeError(f"Selftest failed with code {selftest.result}")
+        selftest = device.selftest()
+        if selftest.has_problems():
+            raise RuntimeError(f"Selftest failed with code {selftest.result}")
 
-    def acquire_measurement(comment):
-        # The liquid handler aspirates at least 10 uL from the current blank or sample well.
-        # The liquid handler picks up a cuvette with the tip and moves above the cuvette guide.
-        if not device.is_cuvette_holder_empty():
-            raise RuntimeError("Cuvette holder is not empty")
+        def acquire_measurement(comment):
+            # The liquid handler aspirates at least 10 uL from the current blank or sample well.
+            # The liquid handler picks up a cuvette with the tip and moves above the cuvette guide.
+            if not device.is_cuvette_holder_empty():
+                raise RuntimeError("Cuvette holder is not empty")
 
-        # Start the baseline measurement.
-        baseline = device.baseline()
-        # Move the cuvette into the cuvette guide and start the air measurement.
-        air = device.measure()
-        # Dispense the liquid into the cuvette and start the sample measurement.
-        sample = device.measure()
-        # Aspirate the liquid back into the tip, leave the cuvette guide, and discard tip plus cuvette.
-        return Measurement(baseline, air, sample, comment=comment)
+            # Start the baseline measurement.
+            baseline = device.baseline()
+            # Move the cuvette into the cuvette guide and start the air measurement.
+            air = device.measure()
+            # Dispense the liquid into the cuvette and start the sample measurement.
+            sample = device.measure()
+            # Aspirate the liquid back into the tip, leave the cuvette guide, and discard tip plus cuvette.
+            return Measurement(baseline, air, sample, comment=comment)
 
-    blank_measurements = []
-    for blank_name in ["blank 1", "blank 2"]:
-        blank_measurements.append(acquire_measurement(blank_name))
+        blank_measurements = []
+        for blank_name in ["blank 1", "blank 2"]:
+            blank_measurements.append(acquire_measurement(blank_name))
 
-    factors = Factors()
-    for measurement in blank_measurements:
-        factors = factors + measurement.factors()
-    factors = factors / len(blank_measurements)
+        blank_correction = BlankCorrection()
+        for measurement in blank_measurements:
+            blank_correction = blank_correction + measurement.blank_correction()
+        blank_correction = blank_correction / len(blank_measurements)
 
-    for measurement in blank_measurements:
-        results = measurement.results(factors=factors, device_settings=settings)
-        storage.append_with_results(
-            measurement,
-            results,
-            comment=measurement.comment(),
-            logging=device.logging(),
-        )
+        for measurement in blank_measurements:
+            results = measurement.results(
+                blank_correction=blank_correction,
+                device_settings=settings,
+            )
+            storage.append_with_results(
+                measurement,
+                results,
+                comment=measurement.comment(),
+                logging=device.logging(),
+            )
 
-    sample_measurements = []
-    for sample_name in ["sample 1", "sample 2"]:
-        sample_measurements.append(acquire_measurement(sample_name))
+        sample_measurements = []
+        for sample_name in ["sample 1", "sample 2"]:
+            sample_measurements.append(acquire_measurement(sample_name))
 
-    for measurement in sample_measurements:
-        results = measurement.results(factors=factors, device_settings=settings)
-        storage.append_with_results(
-            measurement,
-            results,
-            comment=measurement.comment(),
-            logging=device.logging(),
-        )
+        for measurement in sample_measurements:
+            results = measurement.results(
+                blank_correction=blank_correction,
+                device_settings=settings,
+            )
+            storage.append_with_results(
+                measurement,
+                results,
+                comment=measurement.comment(),
+                logging=device.logging(),
+            )
 
-    storage.save("run_data.json")
+        storage.save("run_data.json")
 
 
 if __name__ == "__main__":
@@ -127,28 +134,30 @@ You can either let the library auto-detect a connected device or pass a specific
 Examples:
 
 ```python
-device = Device()
-device = Device("SN0010")
+with Device() as device:
+    ...
+
+with Device("SN0010") as device:
+    ...
 ```
 
 Notes:
 
 - [`Device()`][device-api] searches for a connected device with the expected VID and PID
+- [`device.find_device()`][device-finddevice-api] returns the serial port of a matching device
 - when a device cannot be found, the constructor raises an exception
 
-The Python `Device` class does not expose a dedicated context manager.
-For a hardware connection, the serial port is opened in the constructor and kept for the lifetime of the object.
+`Device` is a context manager. Prefer `with Device() as device:` so that `close()` releases the device connection even if the workflow raises an exception.
 
 ## 6. Querying Device Information
 
 Use these methods for basic metadata:
 
 ```python
-device = Device()
-
-serial_number = device.serial_number()
-firmware_version = device.firmware_version()
-production_number = device.production_number()
+with Device() as device:
+    serial_number = device.serial_number()
+    firmware_version = device.firmware_version()
+    production_number = device.production_number()
 ```
 
 Typical uses:
@@ -233,7 +242,7 @@ Useful accessors:
 
 - `measurement.comment()`
 - `measurement.set_comment(...)`
-- `measurement.factor_a_buffer_blank()`
+- `measurement.blank_correction()`
 
 ## 10. Calculating Results
 
@@ -247,15 +256,18 @@ For calculated assay results, use [`measurement.results(...)`][measurement-resul
 
 ```python
 settings = DeviceSettings.from_device(device)
-factors = Factors()
-results = measurement.results(factors=factors, device_settings=settings)
+blank_correction = BlankCorrection()
+results = measurement.results(
+    blank_correction=blank_correction,
+    device_settings=settings,
+)
 ```
 
 Notes:
 
 - [`DeviceSettings.from_device(device)`][devicesettings-fromdevice-api] reads wavelength information from the device
-- result calculation can use correction factors and device settings
-- in a production workflow, correction factors typically come from blank measurements, not from the current sample
+- result calculation can use blank correction and device settings
+- in a production workflow, blank correction typically comes from blank measurements, not from the current sample
 - [`measurement.results(...)`][measurement-results-api] returns a result object suitable for JSON persistence
 
 If your workflow disables the 260/280 correction, describe that decision explicitly in your application logic.
@@ -323,10 +335,10 @@ Example:
 
 ```python
 try:
-    device = Device()
-    result = device.selftest()
-    if result.has_problems():
-        raise RuntimeError(f"Selftest failed with code {result.result}")
+    with Device() as device:
+        result = device.selftest()
+        if result.has_problems():
+            raise RuntimeError(f"Selftest failed with code {result.result}")
 except Exception as exc:
     print(f"Error: {exc}")
 ```
@@ -334,8 +346,8 @@ except Exception as exc:
 Cleanup note:
 
 - for physical devices the serial port is held inside the `Device` instance
-- the current API does not document an explicit `close()` method
-- keep the `Device` lifetime narrow and release the object when the workflow is complete
+- use `with Device() as device:` to close the connection automatically
+- alternatively, call `device.close()` when the workflow is complete
 
 ## 14. Notes About `Run`
 

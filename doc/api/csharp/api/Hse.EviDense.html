@@ -100,6 +100,26 @@ Classes
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.AutoMeasurementEvent.html">AutoMeasurementEvent</a></dt>
+      <dd><p>Automatic measurement progress update received in a <code>* U</code> event.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+      <dd><p>Current progress marker and result reported by the automatic measurement command.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.BlankCorrection.html">BlankCorrection</a></dt>
+      <dd><p>Blank correction due to different light absorption at different wavelengths of the cuvette.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.BlankCorrectionProfile.html">BlankCorrectionProfile</a></dt>
+      <dd><p>Reusable blank-correction profile with an optional comment.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Hse.EviDense.Channel.html">Channel</a></dt>
       <dd><p>Represents a measurement channel with sample and reference values, measured in uV.</p>
 </dd>
@@ -107,6 +127,11 @@ Classes
     <dl class="jumplist">
       <dt><a class="xref" href="Hse.EviDense.Device.html">Device</a></dt>
       <dd><p>This class represents the eviDense module.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.DeviceEvent.html">DeviceEvent</a></dt>
+      <dd><p>Base type for an asynchronous event sent by the device.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -122,16 +147,6 @@ Classes
     <dl class="jumplist">
       <dt><a class="xref" href="Hse.EviDense.Dict.html">Dict</a></dt>
       <dd><p>Defines constant dictionary keys used in measurement processing.</p>
-</dd>
-    </dl>
-    <dl class="jumplist">
-      <dt><a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
-      <dd><p>Correction factors due to different light absorption at different wavelengths of the cuvette.</p>
-</dd>
-    </dl>
-    <dl class="jumplist">
-      <dt><a class="xref" href="Hse.EviDense.Kit.html">Kit</a></dt>
-      <dd><p>Portable container for run factors.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -153,6 +168,11 @@ Classes
       <dt><a class="xref" href="Hse.EviDense.Quadruple.html">Quadruple</a></dt>
       <dd><p>Represents a quadruple set of measurement values at different wavelengths.
 This class performs mathematical operations (plus, minus, ...) on all four wavelengths at the same time.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.RawMeasurementEvent.html">RawMeasurementEvent</a></dt>
+      <dd><p>Raw voltage and LED-current data received in a <code>* A</code> event.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -191,6 +211,11 @@ Contains a measurement, an optional comment, results, and raw JSON data.</p>
       <dd><p>Provides USB-related constants.</p>
 </dd>
     </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.UnknownDeviceEvent.html">UnknownDeviceEvent</a></dt>
+      <dd><p>An event whose protocol type is not modelled by this library.</p>
+</dd>
+    </dl>
     <h3 id="enums">
 Enums
 </h3>
@@ -202,6 +227,16 @@ Enums
     <dl class="jumplist">
       <dt><a class="xref" href="Hse.EviDense.AmplifierFactors.html">AmplifierFactors</a></dt>
       <dd><p>Enumeration representing amplification factor of the amplifiers.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.AutoMeasurementProgress.html">AutoMeasurementProgress</a></dt>
+      <dd><p>Progress marker reported by the automatic measurement controller.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Hse.EviDense.AutoMeasurementResult.html">AutoMeasurementResult</a></dt>
+      <dd><p>Result of an automatic measurement.</p>
 </dd>
     </dl>
     <dl class="jumplist">

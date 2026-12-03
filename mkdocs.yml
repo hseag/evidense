@@ -50,6 +50,7 @@ nav:
   - Applications:
       - applications/index.md
       - Workflow: applications-workflow.md
+      - AutoMeasure Reference: automeasure.md
       - Supported Applications: applications-supported.md      
       - Results and Data Handling: applications-results-and-data-handling.md
   - Software:

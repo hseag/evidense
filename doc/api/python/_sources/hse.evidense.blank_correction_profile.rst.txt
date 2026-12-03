@@ -1,0 +1,7 @@
+hse.evidense.blank\_correction\_profile module
+==============================================
+
+.. automodule:: hse.evidense.blank_correction_profile
+   :members:
+   :show-inheritance:
+   :undoc-members:

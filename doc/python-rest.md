@@ -14,7 +14,7 @@ Installation instructions and an overview of the available Python variants are p
 The REST API provides HTTP access to the Python software stack of the eviDense UV Photometer.
 It is intended for machine-to-machine integration and exposes a command model aligned with the Python CLI.
 
-The server implementation is documented in [`hse.evidense.rest_server`][rest-server-api], and the example client in [`hse.evidense.rest_client`][rest-client-api].
+The agent implementation is documented in [`hse.evidense.agent`][agent-api], and the example client in [`hse.evidense.rest_client`][rest-client-api].
 
 The current REST API covers:
 
@@ -22,10 +22,12 @@ The current REST API covers:
 - self-test
 - empty-check of the cuvette guide
 - run initialization
-- step-wise run measurement
-- kit import into an active run
+- persistent run listing and retrieval
+- firmware-controlled automatic measurement and advanced step-wise manual measurement
+- live run updates via Server-Sent Events (SSE)
+- blank correction profile import into an active run
 - CSV export of a run
-- kit creation
+- blank correction profile creation
 - retrieval of generated JSON run data
 
 ## 3. Installation and Startup
@@ -33,31 +35,31 @@ The current REST API covers:
 To install the published wheel directly from the documentation site, use:
 
 ```bash
-python -m pip install "hse-evidense[rest] @ https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.10.0-py3-none-any.whl"
+python -m pip install "hse-evidense[rest] @ https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.12.0-py3-none-any.whl"
 ```
 
 Start the REST API with:
 
 ```bash
-evidense-rest --host 127.0.0.1 --port 8000
+evidense-agent --host 127.0.0.1 --port 8000
 ```
 
 or
 
 ```bash
-python -m hse.evidense.rest_server --host 127.0.0.1 --port 8000
+python -m hse.evidense.agent --host 127.0.0.1 --port 8000
 ```
 
-To set a server-wide working directory for all generated run, CSV, and kit files, use:
+To set a server-wide working directory for generated run data and CSV files, use:
 
 ```bash
-python -m hse.evidense.rest_server --host 127.0.0.1 --port 8000 --working-dir C:/data/evidense-rest
+python -m hse.evidense.agent --host 127.0.0.1 --port 8000 --working-dir C:/data/evidense-agent
 ```
 
 To enable debug mode and write diagnostics to stderr instead of the rotating log file, use:
 
 ```bash
-python -m hse.evidense.rest_server --host 127.0.0.1 --port 8000 --debug
+python -m hse.evidense.agent --host 127.0.0.1 --port 8000 --debug
 ```
 
 After startup, the interactive API documentation is available at:
@@ -91,13 +93,13 @@ Examples:
 
 ## 5. Main Endpoints
 
-All requests and responses use JSON unless a file download endpoint is used.
+All requests and responses use JSON unless a file-download endpoint or the Server-Sent Events endpoint is used.
 
-The REST server manages run and kit file locations on the server side. By default, generated files are stored in the `evidense-rest-data` directory, or in the directory passed with `--working-dir`.
+The agent manages run-data and CSV file locations on the server side. By default, generated files are stored in the `evidense-agent-data` directory, or in the directory passed with `--working-dir`. Blank-correction profiles are supplied and returned as JSON payloads.
 
 The REST server also configures backend logging:
 
-- without `--debug`, backend logs are written to `evidense-rest.log` in the selected working directory
+- without `--debug`, backend logs are written to `evidense-agent.log` in the selected working directory
 - the log file uses rotation with backups
 - with `--debug`, backend logs are written to stderr instead of the log file
 
@@ -138,7 +140,51 @@ Response:
 }
 ```
 
-### 5.3 `GET /api/v1/devices`
+### 5.3 `GET /api/v1/events`
+
+Purpose:
+
+- opens a Server-Sent Events stream for live run updates
+
+Request:
+
+- no request body
+
+The stream sends a `run.updated` event after creating a run, measuring a run,
+importing a blank correction profile, and executing an automatic-measurement
+operation. The data payload has this form:
+
+```text
+event: run.updated
+data: {"event":"auto_measure.status","run_id":"...","snapshot":{"...":"..."}}
+```
+
+Payload fields:
+
+- `event`: the operation that produced the update, for example `run.created`,
+  `run.measured`, `auto_measure.baseline`, `auto_measure.started`, or
+  `auto_measure.status`
+- `run_id`: opaque ID of the affected run
+- `snapshot`: the same run snapshot returned by the corresponding REST request
+
+The server sends SSE comments as connection and keepalive messages. SSE events
+are best-effort notifications and are not persisted. A client must use
+`GET /api/v1/runs/{run_id}` or the corresponding operation response as the
+authoritative state if it reconnects or misses an event.
+
+When `POST /api/v1/runs/{run_id}/last-measurements` persists an automatic
+measurement, the stream instead sends a `measurement.completed` event. It
+contains all newly calculated results directly as well as the complete snapshot:
+
+```text
+event: measurement.completed
+data: {"event":"measurement.completed","run_id":"...","results":[{"...":"..."}],"snapshot":{"...":"..."}}
+```
+
+`results` is an empty array when the run has no blank correction yet or no
+stored entry required recalculation.
+
+### 5.4 `GET /api/v1/devices`
 
 Purpose:
 
@@ -167,7 +213,7 @@ Response fields:
 - `device_id`: serial number used in explicit device routes
 - `port`: host-side port or connection identifier
 
-### 5.4 `GET /api/v1/device/info`
+### 5.5 `GET /api/v1/device/info`
 
 Purpose:
 
@@ -187,7 +233,7 @@ Response:
 }
 ```
 
-### 5.5 `GET /api/v1/devices/{device_id}/info`
+### 5.6 `GET /api/v1/devices/{device_id}/info`
 
 Purpose:
 
@@ -210,7 +256,7 @@ Response:
 }
 ```
 
-### 5.6 `POST /api/v1/device/selftest`
+### 5.7 `POST /api/v1/device/selftest`
 
 Purpose:
 
@@ -245,7 +291,7 @@ Response fields:
 - `hasProblems`: convenience flag derived from `result`
 - additional fields contain the detailed self-test payload returned by the backend
 
-### 5.7 `POST /api/v1/devices/{device_id}/selftest`
+### 5.8 `POST /api/v1/devices/{device_id}/selftest`
 
 Purpose:
 
@@ -263,7 +309,7 @@ Response:
 
 - same structure as `POST /api/v1/device/selftest`
 
-### 5.8 `GET /api/v1/device/checkempty`
+### 5.9 `GET /api/v1/device/checkempty`
 
 Purpose:
 
@@ -282,7 +328,7 @@ Response:
 }
 ```
 
-### 5.9 `GET /api/v1/devices/{device_id}/checkempty`
+### 5.10 `GET /api/v1/devices/{device_id}/checkempty`
 
 Purpose:
 
@@ -304,11 +350,11 @@ Response:
 }
 ```
 
-### 5.10 `GET /api/v1/device/status`
+### 5.11 `GET /api/v1/device/status`
 
 Purpose:
 
-- returns the current REST-service-side device status in single-device mode
+- returns the current REST-service-side status for the default device context
 
 Request:
 
@@ -344,7 +390,7 @@ The `error` state is not persistent.
 Each status request evaluates the current state again.
 If the device appears again in a later discovery pass, the endpoint returns `idle` again.
 
-### 5.11 `GET /api/v1/devices/{device_id}/status`
+### 5.12 `GET /api/v1/devices/{device_id}/status`
 
 Purpose:
 
@@ -362,7 +408,7 @@ Response:
 
 - same structure as `GET /api/v1/device/status`
 
-### 5.12 `POST /api/v1/runs`
+### 5.13 `POST /api/v1/runs`
 
 Purpose:
 
@@ -388,13 +434,13 @@ Response:
 
 ```json
 {
-  "run_id": "ZXZpZGVuc2UtU04wMDQ1LXN0YXRlLmpzb24",
+  "run_id": "run_550e8400e29b41d4a716446655440000",
   "device": "SN0045",
   "nr_of_blanks": 2,
   "count": 0,
   "next_state": "baseline",
   "measurement_count": 0,
-  "has_factors": false,
+  "has_blank_correction": false,
   "state": {
     "nr_of_blanks": 2,
     "count": 0,
@@ -405,16 +451,52 @@ Response:
 
 Response fields:
 
-- `run_id`: opaque run identifier used in all run endpoints
+- `run_id`: persistent UUID-style identifier, for example
+  `run_550e8400e29b41d4a716446655440000`, used in all run endpoints
+- `active`: whether this run accepts measurement and auto-measurement commands
+- `created_at`, `updated_at`: server-side timestamps for run creation and most
+  recent modification
 - `device`: selected device
 - `nr_of_blanks`: configured number of blanks
-- `count`: number of completed `run measure` steps
-- `next_state`: next expected state in the run state machine
+- `count`: run progress counter; it advances for every manual `measure` step and every completed AutoMeasure result
+- `next_state`: next expected state in the advanced manual run state machine
 - `measurement_count`: number of completed stored measurements
-- `has_factors`: whether blank-derived or imported factors are available
+- `has_blank_correction`: whether blank-derived or imported blank correction is available
 - `state`: current serialized run state without internal server-side file paths
 
-### 5.13 `GET /api/v1/runs/{run_id}`
+The server stores each run independently below `runs/{run_id}` in the selected
+working directory. Creating a new run for a device makes the preceding active
+run for that same device historical and read-only. Existing runs remain
+available after a GUI or REST-server restart.
+
+### 5.14 `GET /api/v1/runs`
+
+Purpose:
+
+- lists persisted runs, ordered by most recently updated first
+
+Response:
+
+```json
+{
+  "runs": [
+    {
+      "run_id": "run_550e8400e29b41d4a716446655440000",
+      "device": "SN0045",
+      "created_at": "2026-08-28T14:30:00.000000+02:00",
+      "updated_at": "2026-08-28T14:35:00.000000+02:00",
+      "active": false,
+      "nr_of_blanks": 2
+    }
+  ]
+}
+```
+
+Historical runs may be loaded, downloaded, and exported. Measurement,
+`last-measurements`, auto-measurement, and blank-correction import endpoints
+return `409` for historical runs.
+
+### 5.15 `GET /api/v1/runs/{run_id}`
 
 Purpose:
 
@@ -433,11 +515,11 @@ Response:
 - same structure as the `POST /api/v1/runs` response
 - may additionally contain `data` if a data file already exists
 
-### 5.14 `POST /api/v1/runs/{run_id}/measure`
+### 5.16 `POST /api/v1/runs/{run_id}/measure` (Advanced Manual Workflow)
 
 Purpose:
 
-- executes the next run step
+- executes the next manual run step
 
 Path parameters:
 
@@ -458,6 +540,8 @@ Request fields:
 Response:
 
 - same general structure as `GET /api/v1/runs/{run_id}`
+- `results`: list of newly calculated concentration and absorbance values;
+  empty until a blank correction is available or when no stored entry needed recalculation
 
 Behavior:
 
@@ -465,11 +549,51 @@ Behavior:
 - second call performs the air step
 - third call performs the sample step and appends a completed measurement
 
-### 5.15 `POST /api/v1/runs/{run_id}/kit/import`
+### 5.17 `POST /api/v1/runs/{run_id}/last-measurements`
 
 Purpose:
 
-- imports a kit into the active run
+- retrieves the three retained baseline, air, and sample values from the device and stores one completed measurement
+
+Request:
+
+```json
+{
+  "comment": "sample 1"
+}
+```
+
+Response:
+
+- same structure as `POST /api/v1/runs/{run_id}/measure`, including `results`
+
+### 5.18 Default: AutoMeasure
+
+- `POST /api/v1/runs/{run_id}/auto-measure/baseline` performs the baseline required for automatic measurement.
+- `POST /api/v1/runs/{run_id}/auto-measure/start` enables automatic measurement and must be called after `baseline`.
+- `POST /api/v1/runs/{run_id}/auto-measure/stop` stops automatic measurement.
+- `GET /api/v1/runs/{run_id}/auto-measure/status` reads the current firmware state.
+
+Each response is a run snapshot with an `auto_measurement` object:
+
+```json
+{
+  "auto_measurement": {
+    "progress": "cuvette_insertion_detected",
+    "progress_code": 2,
+    "result": "in_progress",
+    "result_code": 1
+  }
+}
+```
+
+For every blank and sample, confirm that the cuvette guide is empty, call `baseline` and `start`, and then let the liquid handler insert the empty cuvette, dispense the liquid, wait for the configured settling delay, and remove the cuvette. Poll `status` until `progress` is `off`. Only if the terminal result is `success`, call `POST /api/v1/runs/{run_id}/last-measurements` to persist the completed measurement and receive its calculated result.
+
+### 5.19 `POST /api/v1/runs/{run_id}/blank-correction-profile/import`
+
+Purpose:
+
+- imports a blank correction profile into the active run
 
 Path parameters:
 
@@ -479,9 +603,9 @@ Request:
 
 ```json
 {
-  "kit": {
+  "blank_correction_profile": {
     "comment": "Batch A",
-    "factors": {
+    "blank_correction": {
       "buffer_blank": {
         "230": 1.0,
         "260": 1.0,
@@ -495,16 +619,16 @@ Request:
 
 Request fields:
 
-- `kit`: full kit JSON content
+- `blank_correction_profile`: full blank correction profile JSON content
 
 Response:
 
 ```json
 {
-  "run_id": "ZXZpZGVuc2UtU04wMDQ1LXN0YXRlLmpzb24",
-  "kit": {
+  "run_id": "run_550e8400e29b41d4a716446655440000",
+  "blank_correction_profile": {
     "comment": "Batch A",
-    "factors": {
+    "blank_correction": {
       "buffer_blank": {
         "230": 1.0,
         "260": 1.0,
@@ -513,11 +637,11 @@ Response:
       }
     }
   },
-  "has_factors": true
+  "has_blank_correction": true
 }
 ```
 
-### 5.16 `POST /api/v1/runs/{run_id}/export/csv`
+### 5.20 `POST /api/v1/runs/{run_id}/export/csv`
 
 Purpose:
 
@@ -541,7 +665,7 @@ Behavior:
 - the server writes or updates the CSV file on disk
 - the same request returns the generated CSV content to the client
 
-### 5.17 `GET /api/v1/runs/{run_id}/data`
+### 5.21 `GET /api/v1/runs/{run_id}/data`
 
 Purpose:
 
@@ -560,7 +684,7 @@ Response:
 - the full JSON measurement data file
 - structure as documented in the user manual JSON data file format section
 
-### 5.18 `GET /api/v1/runs/{run_id}/file/json`
+### 5.22 `GET /api/v1/runs/{run_id}/file/json`
 
 Purpose:
 
@@ -578,7 +702,7 @@ Return:
 
 - file download with media type `application/json`
 
-### 5.19 `GET /api/v1/runs/{run_id}/file/csv`
+### 5.23 `GET /api/v1/runs/{run_id}/file/csv`
 
 Purpose:
 
@@ -596,11 +720,11 @@ Return:
 
 - file download with media type `text/csv`
 
-### 5.20 `POST /api/v1/kits`
+### 5.24 `POST /api/v1/blank-correction-profiles`
 
 Purpose:
 
-- creates a kit from a JSON data file payload
+- creates a blank correction profile from a JSON data file payload
 
 Request:
 
@@ -609,7 +733,7 @@ Request:
   "data": {
     "parameters_run": {
       "nr_of_blanks": 2,
-      "factors": {
+      "blank_correction": {
         "buffer_blank": {
           "230": 1.0,
           "260": 1.0,
@@ -626,14 +750,14 @@ Request:
 Request fields:
 
 - `data`: full JSON data file content
-- `comment`: optional kit comment
+- `comment`: optional blank correction profile comment
 
 Response:
 
 ```json
 {
   "comment": "Batch A",
-  "factors": {
+  "blank_correction": {
     "buffer_blank": {
       "230": 1.0,
       "260": 1.0,
@@ -646,8 +770,8 @@ Response:
 
 Behavior:
 
-- the server derives the kit from the supplied JSON data file content
-- the generated kit JSON is returned directly in the response
+- the server derives the profile from the supplied JSON data file content
+- the generated profile JSON is returned directly in the response
 
 ## 6. Relationship to the Python CLI
 
@@ -657,10 +781,11 @@ The REST API is aligned with the Python CLI and mirrors the same main workflow c
 - `selftest`
 - `checkempty`
 - `run init`
-- `run measure`
-- `run addkit`
+- `automeasure`
+- `run measure` (advanced manual workflow)
+- `run import-blank-correction-profile`
 - `run export`
-- `kit create`
+- `blank-correction-profile create`
 
 The difference is only the transport:
 
@@ -672,6 +797,8 @@ The difference is only the transport:
 The following example demonstrates the same workflow as the high-level Python example, but through the REST API:
 
 ```python
+import time
+
 from hse.evidense.rest_client import RestClient
 
 
@@ -686,17 +813,26 @@ def main():
     samples = ["blank 1", "blank 2", "sample 1", "sample 2"]
 
     for sample in samples:
-        # The liquid handler aspirates at least 10 uL from the current blank or sample well.
-        # The liquid handler picks up a cuvette with the tip and moves above the cuvette guide.
         if not client.checkempty()["empty"]:
-            raise RuntimeError("Cuvette holder must be empty before the air measurement")
-        # Start the baseline measurement.
-        client.run_measure(run_id)
-        # Move the cuvette into the cuvette guide and start the air measurement.
-        client.run_measure(run_id)
-        # Dispense the liquid into the cuvette and start the sample measurement.
-        client.run_measure(run_id, comment=sample)
-        # Aspirate the liquid back into the tip, leave the cuvette guide, and discard tip plus cuvette.
+            raise RuntimeError("Cuvette holder must be empty before AutoMeasure starts")
+
+        client.auto_measure_baseline(run_id)
+        client.auto_measure_start(run_id)
+
+        # The liquid handler aspirates the current blank or sample, picks up an
+        # empty cuvette, inserts it into the guide, dispenses the liquid, waits
+        # for the configured settling delay, and removes the cuvette.
+        while True:
+            snapshot = client.auto_measure_status(run_id)
+            status = snapshot["auto_measurement"]
+            if status["progress"] == "off":
+                break
+            time.sleep(0.05)
+
+        if status["result"] != "success":
+            raise RuntimeError(f"AutoMeasure failed: {status['result']}")
+
+        client.auto_measurement_result(run_id, comment=sample)
 
     csv_text = client.run_export_csv(run_id)
     print(csv_text)
@@ -730,5 +866,5 @@ Typical categories are:
 - The `--working-dir` option controls both generated data files and the default log file location.
 - The `--debug` option enables stderr logging for easier interactive troubleshooting.
 
-[rest-server-api]: https://hseag.github.io/evidense/pre-release/doc/api/python/hse.evidense.rest_server.html
+[agent-api]: https://hseag.github.io/evidense/pre-release/doc/api/python/hse.evidense.agent.html
 [rest-client-api]: https://hseag.github.io/evidense/pre-release/doc/api/python/hse.evidense.rest_client.html

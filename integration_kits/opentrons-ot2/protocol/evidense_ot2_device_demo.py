@@ -1,4 +1,5 @@
 from opentrons import protocol_api
+from contextlib import nullcontext
 import os
 import sys
 from enum import Enum
@@ -39,10 +40,8 @@ class Instrument:
         self.protocol   = protocol
         self.mtp_start_well = str(protocol.params.mtp_start_well)
         self.mtp_offset = MTP_START_WELL_TO_OFFSET[self.mtp_start_well]
-        self.total_positions = (
-            self.protocol.params.nr_of_std_low
-            + self.protocol.params.number_of_samples
-        )
+        self.nr_of_replicates = self.protocol.params.nr_of_replicates
+        self.total_source_positions = 1 + self.protocol.params.number_of_samples
 
         self.workdeck   = { 'sample_plate'    : protocol.load_labware('corning_96_wellplate_360ul_flat',      '5'),
                             'evidense'        : protocol.load_labware('hse_evidense_pilot_right_20ul_tip_v3', '4'),
@@ -50,7 +49,7 @@ class Instrument:
                           }
         
         self.workdeck   = dotdict(self.workdeck)
-        well_slice = slice(self.mtp_offset, self.mtp_offset + self.total_positions)
+        well_slice = slice(self.mtp_offset, self.mtp_offset + self.total_source_positions)
         self.sample_wells = self.workdeck.sample_plate.wells()[well_slice]
         
         self.cuvette_well_index     = 1        
@@ -58,16 +57,11 @@ class Instrument:
         if not protocol.is_simulating():
             path = '/var/lib/jupyter/notebooks/runs/evidense'
             os.makedirs(path, exist_ok=True)            
-            self.run = evidense.Run(self.protocol.params.nr_of_std_low, path = path)
+            self.run = evidense.Run(self.nr_of_replicates, path = path)
 
         self.pipette20_x1   = protocol.load_instrument('p20_single_gen2', 'left', tip_racks=[self.workdeck.tiprack_20])
         self.cuvette_source = self.workdeck.evidense
         
-    def error_handling(self):
-        if self.protocol.params.pause_on_error:
-            if self.run.verification.failed():
-                self.protocol.pause("An error or a warning occurred!")
-
     def tip_pickup(self):
         self.pipette20_x1.pick_up_tip()
 
@@ -100,7 +94,6 @@ class Instrument:
         cuvette_guide  = self.workdeck.evidense.well('A14')
         self.pipette20_x1.move_to(location = cuvette_guide.top(z = safety_height), publish = False)
         self.pipette20_x1.move_to(location = cuvette_guide.top(), publish = False)
-        self.check_if_cuvette_holder_is_empty()
 
         self.pipette20_x1.move_to(location = cuvette_guide.top(), publish = False)
         self.pipette20_x1.move_to(location = cuvette_guide.bottom(), speed = Speed.CUVETTE_MEASURE_DOWN.value, publish = False)
@@ -110,95 +103,104 @@ class Instrument:
         self.pipette20_x1.move_to(location = cuvette_guide.top(), speed = Speed.CUVETTE_MEASURE_UP.value, publish = False)
         self.pipette20_x1.move_to(location = cuvette_guide.top(z = safety_height), publish = False)
                 
-    def comment(self, position):
+    def comment(self, position, replicate):
         well_name = self.sample_wells[position].well_name
         
-        if position < self.protocol.params.nr_of_std_low:
-            sample_type = "Standard low"
+        if position == 0:
+            sample_type = "Blank"
         else:
             sample_type = "Sample"
     
-        return "{}@{}".format(sample_type, well_name)
+        return "{}@{}-replicate-{}".format(sample_type, well_name, replicate + 1)
    
-    def measure_with_1_channel(self, sample):
+    def measure_with_1_channel(self, position, replicate):
         VOLUME = 10.5 #ul
         EXTRA  = 0.5  #ul
+
+        self.check_if_cuvette_holder_is_empty()
         
+        if not self.protocol.is_simulating():
+            ret = self.run.auto_measure_start()
+            if ret.result != evidense.AutoMeasurementResult.IN_PROGRESS:
+                self.protocol.pause("Auto measure ret.result ({}) is not IN_PROGRESS!".format(ret.result))
+
         self.move_over_cg()
-        # Baseline measurement
-        if not self.protocol.is_simulating():
-            self.run.measure(self.comment(sample))
-            self.error_handling()
-        
         self.move_into_cg()
-        # Air measurement
-        if not self.protocol.is_simulating():
-            self.run.measure(self.comment(sample))
-            self.error_handling()
-            
         self.pipette20_x1.dispense(VOLUME)
-        # Sample measurement
-        if not self.protocol.is_simulating():
-            self.run.measure(self.comment(sample))      
-            self.error_handling()
-            
+        self.protocol.delay(3.0)
         self.move_out_of_cg()
         self.pipette20_x1.aspirate(VOLUME + EXTRA)
 
+        if not self.protocol.is_simulating():
+            status = self.run.auto_measurement_wait_for_completion(timeout_ms=1000)
+            if (status.progress != evidense.AutoMeasurementProgress.OFF or status.result != evidense.AutoMeasurementResult.SUCCESS):
+                self.protocol.comment("AutoMeasure did not complete successfully: progress={}, result={}. " "Review the device status before continuing.".format(status.progress,status.result))
+            else:
+                self.run.auto_measurement_result(self.comment(position, replicate))
+
+        return True
+
     def aspirate_from_sample_plate_and_measure(self):
         VOLUME = 12
-      
-        for position in range(self.protocol.params.nr_of_std_low + self.protocol.params.number_of_samples):
-            self.tip_pickup()
-            self.sample_aspirate(VOLUME, position)
-            self.cuvette_pickup()
-            self.measure_with_1_channel(position)
-            self.tip_drop()
 
+        try:
+            if not self.protocol.is_simulating():
+                self.run.auto_measure_baseline()
+      
+            for position in range(self.total_source_positions):
+                for replicate in range(self.nr_of_replicates):
+                    self.tip_pickup()
+                    self.sample_aspirate(VOLUME, position)
+                    self.cuvette_pickup()
+                    self.measure_with_1_channel(position, replicate)
+                    self.tip_drop()
+        except Exception as error:
+            self.protocol.pause(str(error))
 
 def run(protocol: protocol_api.ProtocolContext):
 
     if not protocol.is_simulating():
-        sys.path.insert(0,'/var/lib/jupyter/notebooks')
         global evidense
         from hse import evidense
         
-    total_positions = protocol.params.nr_of_std_low + protocol.params.number_of_samples
+    total_source_positions = 1 + protocol.params.number_of_samples
+    total_measurements = total_source_positions * protocol.params.nr_of_replicates
     mtp_start_well = str(protocol.params.mtp_start_well)
-    assert total_positions <= 96, "The sum of <standard low> + <Number of samples> must be less or equal 96."
+    assert total_measurements <= 96, "The total number of measurements must be less or equal 96."
     assert mtp_start_well in MTP_START_WELL_TO_OFFSET, "The MTP start well must be between A1 and H12."
-    assert MTP_START_WELL_TO_OFFSET[mtp_start_well] + total_positions <= 96, "The selected MTP well range must fit on the sample plate."
+    assert MTP_START_WELL_TO_OFFSET[mtp_start_well] + total_source_positions <= 96, "The selected MTP well range must fit on the sample plate."
         
     i = Instrument(protocol)
-  
-    if not protocol.is_simulating():
-        i.run.device.logging() # delete all log messages until now
-        i.run.storage.add_dict("parameters", { 'number_of_samples'  : protocol.params.number_of_samples, 
-                                               'nr_of_std_low'      : protocol.params.nr_of_std_low,
-                                               'mtp_start_well'     : i.mtp_start_well,
-                                               'protocol'           : metadata['protocolName']
-                                             })
-                                                         
-    i.aspirate_from_sample_plate_and_measure()
-    
-    if not protocol.is_simulating():
-        i.run.export_as_csv()
+    run_context = i.run if not protocol.is_simulating() else nullcontext()
+    with run_context:
+        if not protocol.is_simulating():
+            i.run.device.logging() # delete all log messages until now
+            i.run.storage.add_dict("parameters", { 'number_of_samples'  : protocol.params.number_of_samples,
+                                                   'nr_of_replicates'   : protocol.params.nr_of_replicates,
+                                                   'mtp_start_well'     : i.mtp_start_well,
+                                                   'protocol'           : metadata['protocolName']
+                                                 })
+
+        i.aspirate_from_sample_plate_and_measure()
+
+        if not protocol.is_simulating():
+            i.run.export_as_csv()
 
 def add_parameters(parameters):
 
     parameters.add_int(
-        variable_name="nr_of_std_low",
-        display_name="Number of standard low",
-        description="Number of samples with buffer only",
+        variable_name="nr_of_replicates",
+        display_name="Number of replicates",
+        description="Number of measurements from each blank and sample source well",
         default = 1,
         minimum = 1,
-        maximum = 4
+        maximum = 8
     )
 
     parameters.add_int(
         variable_name="number_of_samples",
         display_name="Number of samples",
-        description="The sum of <standard low> + <Number of samples> must be less or equal 96.",
+        description="The total number of measurements must be less or equal 96.",
         default = 1,
         minimum = 1,
         maximum = 95
@@ -211,14 +213,3 @@ def add_parameters(parameters):
         default=MTP_START_WELL_DEFAULT,
         choices=MTP_START_WELL_CHOICES,
     )
-    
-    parameters.add_bool(
-        variable_name="pause_on_error",
-        display_name="Pause on error",
-        description="Pause on error",
-        default=False
-    )
-
-    
-
-

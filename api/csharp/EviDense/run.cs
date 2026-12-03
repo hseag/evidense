@@ -2,9 +2,11 @@
 // SPDX-FileCopyrightText: © 2025 HSE AG, <opensource@hseag.com>
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading;
 
 namespace Hse.EviDense;
 
@@ -30,7 +32,7 @@ public class Run : IDisposable
     public Device Device { get; private set; }
     public int Count { get; private set; } = 0;
     public StorageMeasurement Storage { get; private set; } = new StorageMeasurement();
-    public Factors? Factors { get; private set; } = null;
+    public BlankCorrection? BlankCorrection { get; private set; } = null;
     public RunState State { get; private set; } = RunState.BASELINE;
     public SingleMeasurement? Baseline { get; private set; } = null;
     public SingleMeasurement? Air { get; private set; } = null;
@@ -108,7 +110,7 @@ public class Run : IDisposable
         return new JsonObject
         {
             [Dict.NR_OF_BLANKS] = NrOfBlanks_,
-            [Dict.FACTORS] = Factors?.ToJson(),
+            [Dict.BLANK_CORRECTION] = BlankCorrection?.ToJson(),
         };
     }
 
@@ -171,7 +173,9 @@ public class Run : IDisposable
             Baseline = state["baseline"] == null ? null : SingleMeasurement.FromJson(state["baseline"]!),
             Air = state["air"] == null ? null : SingleMeasurement.FromJson(state["air"]!),
             Sample = state["sample"] == null ? null : SingleMeasurement.FromJson(state["sample"]!),
-            Factors = state["factors"] == null ? null : global::Hse.EviDense.Factors.FromJson(state["factors"])
+            BlankCorrection = state[Dict.BLANK_CORRECTION] == null
+                ? state["factors"] == null ? null : global::Hse.EviDense.BlankCorrection.FromJson(state["factors"])
+                : global::Hse.EviDense.BlankCorrection.FromJson(state[Dict.BLANK_CORRECTION])
         };
 
         if (!string.IsNullOrEmpty(measurementFilename) && File.Exists(measurementFilename))
@@ -200,7 +204,7 @@ public class Run : IDisposable
             ["baseline"] = Baseline?.ToJson(),
             ["air"] = Air?.ToJson(),
             ["sample"] = Sample?.ToJson(),
-            ["factors"] = Factors?.ToJson(),
+            [Dict.BLANK_CORRECTION] = BlankCorrection?.ToJson(),
             ["no_purity_ratio_260_280_correction"] = NoPurityRatio260280Correction_,
         };
 
@@ -212,36 +216,38 @@ public class Run : IDisposable
         Storage.Save(Filename);
     }
 
-    protected void ReCalculate()
+    protected List<Results> ReCalculate()
     {
-        if (Factors == null && Storage.Count >= NrOfBlanks_ && NrOfBlanks_ > 0)
+        List<Results> results = new();
+        if (BlankCorrection == null && Storage.Count >= NrOfBlanks_ && NrOfBlanks_ > 0)
         {
-            Factors factors = new ();
+            BlankCorrection blankCorrection = new ();
             double count = 0.0;
 
             foreach (Measurement measurement in Storage.Measurements().GetRange(0, NrOfBlanks_))
             {
-                factors += measurement.Factors();
+                blankCorrection += measurement.BlankCorrection();
                 count += 1.0;
             }
 
-            Factors = factors / count;
+            BlankCorrection = blankCorrection / count;
             Storage.AddDict(Dict.PARAMETERS, Parameters());
         }
 
-        if (Factors != null)
+        if (BlankCorrection != null)
         {
             for (int i = 0; i < Storage.Count; i++)
             {
                 if (!Storage[i].HasResults())
                 {
-                    Storage[i].ApplyResults(Factors, DeviceSettings_);
+                    results.Add(Storage[i].ApplyResults(BlankCorrection, DeviceSettings_));
                 }
             }
         }
+        return results;
     }
 
-    public void measure(string comment = "")
+    public List<Results> measure(string comment = "")
     {
         switch (State)
         {
@@ -271,13 +277,98 @@ public class Run : IDisposable
                 break;
         }
 
-        ReCalculate();
+        List<Results> results = ReCalculate();
         if (Filename == null)
         {
             throw new InvalidOperationException("Filename cant be null!");
         }
         Storage.Save(Filename);
         Count++;
+        return results;
+    }
+
+    /// <summary>
+    /// Acquires the baseline required by automatic measurement.
+    /// This does not start automatic measurement; call <see cref="AutoMeasureStart"/> afterwards.
+    /// </summary>
+    public AutoMeasurementStatus AutoMeasureBaseline()
+    {
+        Device.Baseline();
+        return Device.AutoMeasureStatus();
+    }
+
+    /// <summary>Starts automatic measurement.</summary>
+    public AutoMeasurementStatus AutoMeasureStart(int? waitBeforeMeasurementMs = null, int? autoOffTimeoutMs = null, bool eventsEnabled = true)
+    {
+        return Device.AutoMeasureStart(waitBeforeMeasurementMs, autoOffTimeoutMs, eventsEnabled);
+    }
+
+    /// <summary>Stops automatic measurement.</summary>
+    public AutoMeasurementStatus AutoMeasureStop()
+    {
+        return Device.AutoMeasureStop();
+    }
+
+    /// <summary>Returns the current automatic measurement status.</summary>
+    public AutoMeasurementStatus AutoMeasureStatus()
+    {
+        return Device.AutoMeasureStatus();
+    }
+
+    /// <summary>
+    /// Stores the measurements retained by a completed automatic measurement and returns the calculated results.
+    /// </summary>
+    public List<Results> AutoMeasurementResult(string comment = "")
+    {
+        List<SingleMeasurement> measurements = Device.LastMeasurements();
+        if (measurements.Count != 3)
+        {
+            throw new InvalidOperationException($"Expected three stored measurements, got {measurements.Count}");
+        }
+
+        Baseline = measurements[2];
+        Air = measurements[1];
+        Sample = measurements[0];
+        Storage.Append(new Measurement(Baseline, Air, Sample), comment, Device.Logging());
+        List<Results> results = ReCalculate();
+        if (Filename == null)
+        {
+            throw new InvalidOperationException("Filename cant be null!");
+        }
+        Storage.Save(Filename);
+        Count++;
+        return results;
+    }
+
+    /// <summary>
+    /// Waits until automatic measurement finishes or the timeout expires.
+    /// </summary>
+    /// <param name="timeoutMs">Maximum time to wait in milliseconds.</param>
+    /// <returns>The last status reported by the device.</returns> 
+    public AutoMeasurementStatus AutoMeasurementWaitForCompletion(int timeoutMs = 60000)
+    {
+        if (timeoutMs < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(timeoutMs), "timeoutMs must not be negative");
+        }
+
+        DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        AutoMeasurementStatus status = AutoMeasureStatus();
+        while (status.Progress != AutoMeasurementProgress.OFF && DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(50);
+            status = AutoMeasureStatus();
+        }
+        return status;
+    }
+
+    /// <summary>
+    /// Backwards-compatible name for <see cref="AutoMeasurementResult"/>.
+    /// </summary>
+    [Obsolete("Use AutoMeasurementResult instead.")]
+    public List<Results> LastMeasurements(string comment = "")
+    {
+        return AutoMeasurementResult(comment);
     }
 
     public bool checkEmpty()
@@ -294,16 +385,16 @@ public class Run : IDisposable
         StorageMeasurement.ExportAsCsv(Filename);
     }
 
-    public void ExportAsKit(string filename, string? comment = null)
+    public void ExportAsBlankCorrectionProfile(string filename, string? comment = null)
     {
-        Kit kit = new(Factors ?? throw new InvalidOperationException("Run has no factors"), comment);
-        kit.Save(filename);
+        BlankCorrectionProfile profile = new(BlankCorrection ?? throw new InvalidOperationException("Run has no blank correction"), comment);
+        profile.Save(filename);
     }
 
-    public void ImportKit(string filename)
+    public void ImportBlankCorrectionProfile(string filename)
     {
-        Kit kit = Kit.Load(filename);
-        Factors = kit.Factors;
+        BlankCorrectionProfile profile = BlankCorrectionProfile.Load(filename);
+        BlankCorrection = profile.BlankCorrection;
         Storage.AddDict(Dict.PARAMETERS, Parameters());
         if (Filename == null)
         {

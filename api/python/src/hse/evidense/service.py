@@ -10,7 +10,7 @@ import serial.tools.list_ports
 
 from .constants import USB
 from .device import Device
-from .kit import Kit
+from .blank_correction_profile import BlankCorrectionProfile
 from .run import Run
 
 _LOCKS = {}
@@ -57,14 +57,23 @@ def _run_snapshot(run, state_file):
         "count": run._count,
         "next_state": _run_state_name(run._state),
         "measurement_count": len(run.storage),
-        "has_factors": run._factors is not None,
+        "has_blank_correction": run._blank_correction is not None,
     }
 
 
-def _kit_payload(filename):
+def _auto_measurement_payload(status):
+    return {
+        "progress": status.progress.name.lower(),
+        "progress_code": int(status.progress),
+        "result": status.result.name.lower(),
+        "result_code": int(status.result),
+    }
+
+
+def _blank_correction_profile_payload(filename):
     return {
         "file": filename,
-        "kit": Kit.load(filename).to_json(),
+        "blank_correction_profile": BlankCorrectionProfile.load(filename).to_json(),
     }
 
 
@@ -157,8 +166,10 @@ def check_empty(device=None):
             evidense.close()
 
 
-def init_run(nr_of_blanks, working_dir=".", filename=None, device=None, no_purity_ratio_260_280_correction=False):
-    working_dir, data_file, state_file = resolve_run_paths(working_dir, filename, device)
+def init_run(nr_of_blanks, working_dir=".", filename=None, device=None,
+             no_purity_ratio_260_280_correction=False, state_file=None):
+    working_dir, data_file, resolved_state_file = resolve_run_paths(working_dir, filename, device)
+    state_file = resolved_state_file if state_file is None else os.path.abspath(state_file)
     with _acquire_lock("run", state_file):
         with _acquire_lock("device", _device_lock_value(device)):
             run = Run(
@@ -205,14 +216,109 @@ def measure_run_state(state_file, comment=None):
         with _acquire_lock("device", _device_lock_value(device)):
             run = Run.load_state(state_file)
             try:
-                run.measure(comment)
+                results = run.measure(comment)
                 run.save_state(state_file)
                 snapshot = _run_snapshot(run, state_file)
+                snapshot["results"] = [result.to_json() for result in results]
                 snapshot["state"] = _read_json_if_exists(state_file)
                 snapshot["data"] = _read_json_if_exists(snapshot["data_file"])
                 return snapshot
             finally:
                 run.close()
+
+
+def auto_measurement_result_run_state(state_file, comment=None):
+    with _acquire_lock("run", state_file):
+        device = _device_from_state_file(state_file)
+        with _acquire_lock("device", _device_lock_value(device)):
+            run = Run.load_state(state_file)
+            try:
+                results = run.auto_measurement_result(comment)
+                run.save_state(state_file)
+                snapshot = _run_snapshot(run, state_file)
+                snapshot["results"] = [result.to_json() for result in results]
+                snapshot["state"] = _read_json_if_exists(state_file)
+                snapshot["data"] = _read_json_if_exists(snapshot["data_file"])
+                return snapshot
+            finally:
+                run.close()
+
+
+def last_measurements_run_state(state_file, comment=None):
+    """Backward-compatible name for :func:`auto_measurement_result_run_state`."""
+    return auto_measurement_result_run_state(state_file, comment)
+
+
+def _auto_measure_run_state(state_file, operation):
+    with _acquire_lock("run", state_file):
+        device = _device_from_state_file(state_file)
+        with _acquire_lock("device", _device_lock_value(device)):
+            run = Run.load_state(state_file)
+            try:
+                status = operation(run)
+                run.save_state(state_file)
+                snapshot = _run_snapshot(run, state_file)
+                snapshot["auto_measurement"] = _auto_measurement_payload(status)
+                snapshot["state"] = _read_json_if_exists(state_file)
+                return snapshot
+            finally:
+                run.close()
+
+
+def auto_measure_baseline_run_state(state_file):
+    return _auto_measure_run_state(state_file, lambda run: run.auto_measure_baseline())
+
+
+def auto_measure_start_run_state(state_file, events_enabled=True):
+    return _auto_measure_run_state(
+        state_file,
+        lambda run: run.auto_measure_start(events_enabled=events_enabled),
+    )
+
+
+def auto_measure_stop_run_state(state_file):
+    return _auto_measure_run_state(state_file, lambda run: run.auto_measure_stop())
+
+
+def auto_measure_status_run_state(state_file):
+    return _auto_measure_run_state(state_file, lambda run: run.auto_measure_status())
+
+
+def auto_measurement_wait_for_completion_run_state(state_file, timeout_ms=60000):
+    return _auto_measure_run_state(
+        state_file,
+        lambda run: run.auto_measurement_wait_for_completion(timeout_ms),
+    )
+
+
+def auto_measure_baseline(working_dir=".", filename=None, device=None):
+    _, _, state_file = resolve_run_paths(working_dir, filename, device)
+    return auto_measure_baseline_run_state(state_file)
+
+
+def auto_measurement_result(working_dir=".", filename=None, device=None, comment=None):
+    _, _, state_file = resolve_run_paths(working_dir, filename, device)
+    return auto_measurement_result_run_state(state_file, comment)
+
+
+def auto_measure_start(working_dir=".", filename=None, device=None, events_enabled=True):
+    _, _, state_file = resolve_run_paths(working_dir, filename, device)
+    return auto_measure_start_run_state(state_file, events_enabled=events_enabled)
+
+
+def auto_measure_stop(working_dir=".", filename=None, device=None):
+    _, _, state_file = resolve_run_paths(working_dir, filename, device)
+    return auto_measure_stop_run_state(state_file)
+
+
+def auto_measure_status(working_dir=".", filename=None, device=None):
+    _, _, state_file = resolve_run_paths(working_dir, filename, device)
+    return auto_measure_status_run_state(state_file)
+
+
+def auto_measurement_wait_for_completion(working_dir=".", filename=None, device=None, timeout_ms=60000):
+    _, _, state_file = resolve_run_paths(working_dir, filename, device)
+    return auto_measurement_wait_for_completion_run_state(state_file, timeout_ms)
 
 
 def get_device_status(device=None):
@@ -272,35 +378,35 @@ def get_device_status(device=None):
     }
 
 
-def add_kit_to_run(kit_file, working_dir=".", filename=None, device=None):
+def add_blank_correction_profile_to_run(profile_file, working_dir=".", filename=None, device=None):
     working_dir, _, state_file = resolve_run_paths(working_dir, filename, device)
-    if not os.path.isabs(kit_file):
-        kit_file = os.path.join(working_dir, kit_file)
-    return add_kit_to_run_state(state_file, kit_file)
+    if not os.path.isabs(profile_file):
+        profile_file = os.path.join(working_dir, profile_file)
+    return add_blank_correction_profile_to_run_state(state_file, profile_file)
 
 
-def add_kit_to_run_state(state_file, kit_file):
+def add_blank_correction_profile_to_run_state(state_file, profile_file):
     with _acquire_lock("run", state_file):
         run = Run.load_state(state_file)
         try:
-            run.import_kit(kit_file)
+            run.import_blank_correction_profile(profile_file)
             run.save_state(state_file)
             snapshot = _run_snapshot(run, state_file)
-            snapshot["kit_file"] = kit_file
+            snapshot["blank_correction_profile_file"] = profile_file
             snapshot["state"] = _read_json_if_exists(state_file)
             return snapshot
         finally:
             run.close()
 
 
-def add_kit_content_to_run_state(state_file, kit):
+def add_blank_correction_profile_content_to_run_state(state_file, profile):
     with _acquire_lock("run", state_file):
         run = Run.load_state(state_file)
         try:
-            run.import_kit_content(kit)
+            run.import_blank_correction_profile_content(profile)
             run.save_state(state_file)
             snapshot = _run_snapshot(run, state_file)
-            snapshot["kit"] = kit
+            snapshot["blank_correction_profile"] = profile
             snapshot["state"] = _read_json_if_exists(state_file)
             return snapshot
         finally:
@@ -328,21 +434,21 @@ def export_run_state(state_file):
             run.close()
 
 
-def create_kit(working_dir=".", device=None, file1=None, file2=None, comment=None):
+def create_blank_correction_profile(working_dir=".", device=None, file1=None, file2=None, comment=None):
     working_dir = os.path.abspath(working_dir)
     state_file = resolve_state_path(working_dir, device)
     with _acquire_lock("run", state_file):
         run = Run.load_state(state_file)
         try:
             if file2 is None:
-                kit_file = _resolve_path(working_dir, file1)
-                run.export_as_kit(kit_file, comment)
-                return _kit_payload(kit_file)
+                profile_file = _resolve_path(working_dir, file1)
+                run.export_as_blank_correction_profile(profile_file, comment)
+                return _blank_correction_profile_payload(profile_file)
 
             run_file = _resolve_path(working_dir, file1)
-            kit = Kit.from_run(run_file, comment)
-            kit_file = _resolve_path(working_dir, file2)
-            kit.save(kit_file)
-            return _kit_payload(kit_file)
+            profile = BlankCorrectionProfile.from_run(run_file, comment)
+            profile_file = _resolve_path(working_dir, file2)
+            profile.save(profile_file)
+            return _blank_correction_profile_payload(profile_file)
         finally:
             run.close()

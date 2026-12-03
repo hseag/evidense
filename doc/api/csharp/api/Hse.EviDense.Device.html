@@ -336,6 +336,117 @@ different wavelengths (230nm, 260nm, 280nm, and 340nm).</li>
 
 
 
+  <a id="Hse_EviDense_Device_AutoMeasureStart_" data-uid="Hse.EviDense.Device.AutoMeasureStart*"></a>
+
+  <h3 id="Hse_EviDense_Device_AutoMeasureStart_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Boolean_" data-uid="Hse.EviDense.Device.AutoMeasureStart(System.Nullable{System.Int32},System.Nullable{System.Int32},System.Boolean)">
+  AutoMeasureStart(int?, int?, bool)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Starts automatic measurement.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasureStart(int? waitBeforeMeasurementMs = null, int? autoOffTimeoutMs = null, bool eventsEnabled = true)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>waitBeforeMeasurementMs</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>?</dt>
+    <dd><p>Optional delay between insertion detection and measurement in milliseconds.</p>
+</dd>
+    <dt><code>autoOffTimeoutMs</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>?</dt>
+    <dd><p>Optional overall timeout in milliseconds. This must be supplied together with <code class="paramref">waitBeforeMeasurementMs</code>.</p>
+</dd>
+    <dt><code>eventsEnabled</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>Whether the device emits asynchronous <code>* U</code> progress events.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd><p>The state reported by the device.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Device_AutoMeasureStatus_" data-uid="Hse.EviDense.Device.AutoMeasureStatus*"></a>
+
+  <h3 id="Hse_EviDense_Device_AutoMeasureStatus" data-uid="Hse.EviDense.Device.AutoMeasureStatus">
+  AutoMeasureStatus()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Reads the current automatic measurement state.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasureStatus()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd><p>The state reported by the device.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Device_AutoMeasureStop_" data-uid="Hse.EviDense.Device.AutoMeasureStop*"></a>
+
+  <h3 id="Hse_EviDense_Device_AutoMeasureStop" data-uid="Hse.EviDense.Device.AutoMeasureStop">
+  AutoMeasureStop()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Stops automatic measurement.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasureStop()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd><p>The state reported by the device.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
   <a id="Hse_EviDense_Device_Baseline_" data-uid="Hse.EviDense.Device.Baseline*"></a>
 
   <h3 id="Hse_EviDense_Device_Baseline" data-uid="Hse.EviDense.Device.Baseline">
@@ -799,6 +910,38 @@ Sends a command to the device to fetch the value and parses the response.</p>
 
 
 
+  <a id="Hse_EviDense_Device_LastMeasurements_" data-uid="Hse.EviDense.Device.LastMeasurements*"></a>
+
+  <h3 id="Hse_EviDense_Device_LastMeasurements" data-uid="Hse.EviDense.Device.LastMeasurements">
+  LastMeasurements()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the measurements retained by the device measurement history.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public List&lt;SingleMeasurement&gt; LastMeasurements()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Hse.EviDense.SingleMeasurement.html">SingleMeasurement</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
   <a id="Hse_EviDense_Device_Levelling_" data-uid="Hse.EviDense.Device.Levelling*"></a>
 
   <h3 id="Hse_EviDense_Device_Levelling" data-uid="Hse.EviDense.Device.Levelling">
@@ -885,8 +1028,8 @@ Each LED channel current is set so that the detector measures 90% of the maximum
 
   <a id="Hse_EviDense_Device_Measure_" data-uid="Hse.EviDense.Device.Measure*"></a>
 
-  <h3 id="Hse_EviDense_Device_Measure" data-uid="Hse.EviDense.Device.Measure">
-  Measure()
+  <h3 id="Hse_EviDense_Device_Measure_System_Int32_" data-uid="Hse.EviDense.Device.Measure(System.Int32)">
+  Measure(int)
   
   </h3>
 
@@ -895,9 +1038,14 @@ Each LED channel current is set so that the detector measures 90% of the maximum
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public SingleMeasurement Measure()</code></pre>
+    <pre><code class="lang-csharp hljs">public SingleMeasurement Measure(int last = -1)</code></pre>
   </div>
 
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>last</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
@@ -922,6 +1070,77 @@ Each LED channel current is set so that the detector measures 90% of the maximum
     <dd><p>Thrown if the device response does not contain the expected number of values.</p>
 </dd>
   </dl>
+
+
+
+  <a id="Hse_EviDense_Device_NextEvent_" data-uid="Hse.EviDense.Device.NextEvent*"></a>
+
+  <h3 id="Hse_EviDense_Device_NextEvent_System_Int32_" data-uid="Hse.EviDense.Device.NextEvent(System.Int32)">
+  NextEvent(int)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Waits for the next asynchronous device event.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public DeviceEvent? NextEvent(int timeoutMs = -1)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>timeoutMs</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>Maximum wait in milliseconds; use <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.timeout.infinite">Infinite</a> to wait indefinitely.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.DeviceEvent.html">DeviceEvent</a></dt>
+    <dd><p>The next event, or <code>null</code> when the timeout expires.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Device_PollEvents_" data-uid="Hse.EviDense.Device.PollEvents*"></a>
+
+  <h3 id="Hse_EviDense_Device_PollEvents" data-uid="Hse.EviDense.Device.PollEvents">
+  PollEvents()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns all asynchronous events received since the previous call.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public List&lt;DeviceEvent&gt; PollEvents()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Hse.EviDense.DeviceEvent.html">DeviceEvent</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
 
 
 

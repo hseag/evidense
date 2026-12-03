@@ -5,6 +5,7 @@ import random
 import shlex
 import socket
 import threading
+from queue import Empty, Queue
 from enum import IntEnum
 
 from hse.simulator.compare import compare_measurement_files
@@ -47,6 +48,8 @@ class SimulationBase:
         self._data = []
         self._should_abort = False
         self._cuvette_holder_empty = 1
+        self._event_subscribers = set()
+        self._event_subscribers_lock = threading.Lock()
 
     def reset_state(self):
         self._data = []
@@ -215,6 +218,22 @@ class SimulationBase:
             return self.handle_cuvette_holder_empty_command(args)
         return f"E {Error.EVI_UNKNOWN_COMMAND}"
 
+    def publish_event(self, event: str):
+        """Send an asynchronous protocol event to all connected clients."""
+        with self._event_subscribers_lock:
+            subscribers = tuple(self._event_subscribers)
+        for subscriber in subscribers:
+            subscriber.put(event)
+
+    @staticmethod
+    def _send_pending_events(conn, event_queue):
+        while True:
+            try:
+                event = event_queue.get_nowait()
+            except Empty:
+                return
+            conn.sendall((":" + event + "\n").encode())
+
     def handle_client_connection(self, conn, addr):
         if self._verbose:
             print(f"Connection from {addr}")
@@ -226,28 +245,40 @@ class SimulationBase:
         rx_buffer = bytearray()
         read_state = ReadState.IDLE
 
-        with conn:
-            while not self._should_abort:
-                data = conn.recv(1024)
-                if len(data) == 0:
-                    return
-                byte_array = bytearray(data)
-                for byte in byte_array:
-                    if read_state == ReadState.IDLE:
-                        if byte == (b":")[0]:
-                            rx_buffer = bytearray()
-                            read_state = ReadState.READ
-                    elif read_state == ReadState.READ:
-                        if byte == (b"\n")[0] or byte == (b"\r")[0]:
-                            request = rx_buffer.decode("utf-8")
-                            response = self.handle_command(shlex.split(request))
-                            if self._verbose:
-                                print(f"{request} -> {response}")
-                            conn.sendall((":" + response + "\n").encode())
-                            rx_buffer = bytearray()
-                            read_state = ReadState.IDLE
-                        else:
-                            rx_buffer.append(byte)
+        event_queue = Queue()
+        with self._event_subscribers_lock:
+            self._event_subscribers.add(event_queue)
+        try:
+            with conn:
+                conn.settimeout(0.1)
+                while not self._should_abort:
+                    self._send_pending_events(conn, event_queue)
+                    try:
+                        data = conn.recv(1024)
+                    except socket.timeout:
+                        continue
+                    if len(data) == 0:
+                        return
+                    byte_array = bytearray(data)
+                    for byte in byte_array:
+                        if read_state == ReadState.IDLE:
+                            if byte == (b":")[0]:
+                                rx_buffer = bytearray()
+                                read_state = ReadState.READ
+                        elif read_state == ReadState.READ:
+                            if byte == (b"\n")[0] or byte == (b"\r")[0]:
+                                request = rx_buffer.decode("utf-8")
+                                response = self.handle_command(shlex.split(request))
+                                if self._verbose:
+                                    print(f"{request} -> {response}")
+                                conn.sendall((":" + response + "\n").encode())
+                                rx_buffer = bytearray()
+                                read_state = ReadState.IDLE
+                            else:
+                                rx_buffer.append(byte)
+        finally:
+            with self._event_subscribers_lock:
+                self._event_subscribers.discard(event_queue)
 
     def stop(self):
         self._stop_event.set()

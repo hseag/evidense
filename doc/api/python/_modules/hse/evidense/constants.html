@@ -103,8 +103,8 @@
     <span class="n">INFO</span> <span class="o">=</span> <span class="s2">"info"</span>
     <span class="n">PARAMETERS</span> <span class="o">=</span> <span class="s2">"parameters_run"</span>
     <span class="n">NR_OF_BLANKS</span> <span class="o">=</span> <span class="s2">"nr_of_blanks"</span>
-    <span class="n">FACTORS</span> <span class="o">=</span> <span class="s2">"factors"</span>
-    <span class="n">BUFFER_BLANK</span> <span class="o">=</span> <span class="s2">"f_a_buffer_blank"</span>
+    <span class="n">BLANK_CORRECTION</span> <span class="o">=</span> <span class="s2">"blank_correction"</span>
+    <span class="n">BUFFER_BLANK</span> <span class="o">=</span> <span class="s2">"a_buffer_blank"</span>
 
     <span class="n">BASELINE_230_REFERENCE</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BASELINE</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">CH_230</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">REFERENCE</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">BASELINE_230_SAMPLE</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BASELINE</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">CH_230</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">SAMPLE</span><span class="si">}</span><span class="s2">"</span>
@@ -151,6 +151,15 @@
     <span class="n">LED280NM_CENTER_WAVE_LENGTH</span> <span class="o">=</span> <span class="mi">44</span>
     <span class="n">LED340NM_MAX_CURRENT</span> <span class="o">=</span> <span class="mi">53</span>
     <span class="n">LED340NM_CENTER_WAVE_LENGTH</span> <span class="o">=</span> <span class="mi">54</span>
+
+    <span class="n">AUTOMEASURE_BASELINE_SAMPLE_COUNT</span> <span class="o">=</span> <span class="mi">60</span>
+    <span class="n">AUTOMEASURE_INSERT_THRESHOLD_PERMILLE</span> <span class="o">=</span> <span class="mi">61</span>
+    <span class="n">AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE</span> <span class="o">=</span> <span class="mi">62</span>
+    <span class="n">AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE</span> <span class="o">=</span> <span class="mi">63</span>
+    <span class="n">AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE</span> <span class="o">=</span> <span class="mi">64</span>
+    <span class="n">AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE</span> <span class="o">=</span> <span class="mi">65</span>
+    <span class="n">AUTOMEASURE_PERSISTENCE_COUNT</span> <span class="o">=</span> <span class="mi">66</span>
+    <span class="n">AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT</span> <span class="o">=</span> <span class="mi">67</span>
 
     <span class="n">SELFTEST_AMPLIFIER_SPLITRATIO230NM</span> <span class="o">=</span> <span class="mi">100</span>
     <span class="n">SELFTEST_AMPLIFIER_CURRENT</span> <span class="o">=</span> <span class="mi">101</span>
@@ -243,6 +252,31 @@
 
 
 
+<div class="viewcode-block" id="AutoMeasurementProgress">
+<a class="viewcode-back" href="../../../hse.evidense.constants.html#hse.evidense.AutoMeasurementProgress">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AutoMeasurementProgress</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+    <span class="n">OFF</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">ON</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">CUVETTE_INSERTION_DETECTED</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">START_MEASURING</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">DONE_MEASURING</span> <span class="o">=</span> <span class="mi">4</span></div>
+
+
+
+<div class="viewcode-block" id="AutoMeasurementResult">
+<a class="viewcode-back" href="../../../hse.evidense.constants.html#hse.evidense.AutoMeasurementResult">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AutoMeasurementResult</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+    <span class="n">UNDEFINED</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">IN_PROGRESS</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">SUCCESS</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">TIMEOUT_OVERALL</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">REMOVED_WHILE_WAITING</span> <span class="o">=</span> <span class="mi">4</span>
+    <span class="n">STOPPED</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">SIGNAL_LEVEL_MISMATCH</span> <span class="o">=</span> <span class="mi">6</span>
+    <span class="n">CUVETTE_GUIDE_IS_NOT_EMPTY</span> <span class="o">=</span> <span class="mi">7</span></div>
+
+
+
 <div class="viewcode-block" id="Selftest">
 <a class="viewcode-back" href="../../../hse.evidense.constants.html#hse.evidense.Selftest">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Selftest</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
@@ -319,7 +353,7 @@
       &#169;.
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
     </div>

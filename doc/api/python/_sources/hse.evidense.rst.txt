@@ -12,16 +12,17 @@ Submodules
 .. toctree::
    :maxdepth: 4
 
+   hse.evidense.agent
+   hse.evidense.blank_correction_profile
    hse.evidense.channel
    hse.evidense.cli
    hse.evidense.constants
+   hse.evidense.ctl
    hse.evidense.device
    hse.evidense.devicesettings
-   hse.evidense.kit
    hse.evidense.measurement
    hse.evidense.quadruple
    hse.evidense.rest_client
-   hse.evidense.rest_server
    hse.evidense.run
    hse.evidense.service
    hse.evidense.singlemeasurement

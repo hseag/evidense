@@ -13,6 +13,7 @@
 #include "cmddata.h"
 #include "cmdexport.h"
 #include "cmdempty.h"
+#include "cmdautomeasure.h"
 #include "cmdrun.h"
 #include "printerror.h"
 #include "version.h"
@@ -26,6 +27,7 @@ void help(int argcCmd, char **argvCmd)
             fprintf_s(stdout, "Usage: evidense-cli [OPTIONS] COMMAND [ARGUMENTS]\n");
             fprintf_s(stdout, "Commands:\n");
             fprintf_s(stdout, "  baseline            : starts a baseline measurement and returns the values\n");
+            fprintf_s(stdout, "  automeasure         : controls automatic measurements for the active run\n");
             fprintf_s(stdout, "  command COMMAND     : executes a command, e.g., evidense-cli command \"V 0\" returns the value at index 0\n");
             fprintf_s(stdout, "  data                : handles data in a data file\n");
             fprintf_s(stdout, "  empty               : checks if the cuvette guide is empty\n");
@@ -147,12 +149,23 @@ void help(int argcCmd, char **argvCmd)
                 fprintf_s(stdout, "  --working-dir=DIR      : working directory (default: .)\n");
                 fprintf_s(stdout, "  --file=FILE            : data file\n");
             }
+
+            else if(strcmp(argvCmd[1], "automeasure") == 0)
+            {
+                fprintf_s(stdout, "Usage: evidense-cli automeasure [OPTIONS] OPERATION\n");
+                fprintf_s(stdout, "  Controls automatic measurements for the active run.\n");
+                fprintf_s(stdout, "Operations: baseline, start, stop, status, wait, result\n");
+                fprintf_s(stdout, "Options:\n");
+                fprintf_s(stdout, "  --working-dir DIR      : working directory (default: .)\n");
+                fprintf_s(stdout, "  --file FILE            : data file of the active run\n");
+                fprintf_s(stdout, "  --timeout-ms MS        : maximum time for wait (default: 60000)\n");
+            }
 			else if(strcmp(argvCmd[1], "measure") == 0)
 			{
                 fprintf_s(stdout, "Usage: evidense-cli measure\n");
                 fprintf_s(stdout, "  Measures with all LEDs and prints the values to stdout.\n");
                 fprintf_s(stdout, "Usage: evidense-cli measure LAST\n");
-                fprintf_s(stdout, "  Retrieves the measurement at index LAST and prints the values to stdout.\n");
+                fprintf_s(stdout, "  Retrieves the measurement at index LAST and prints the values to stdout.\n");                
                 fprintf_s(stdout, "  The last measurement is at index 0, the second last at index 1.\n");
                 fprintf_s(stdout, "Output: all units in [uV]\n");
                 fprintf_s(stdout, "  SAMPLE_230 REFERENCE_230 SAMPLE_260 REFERENCE_260 SAMPLE_280 REFERENCE_280 SAMPLE_340 REFERENCE_340\n");
@@ -304,6 +317,10 @@ int main(int argc, char *argv[])
         else if (strcmp(argvCmd[0], "run") == 0)
         {
             return cmdRun(&eviDense, argcCmd, argvCmd);
+        }
+        else if (strcmp(argvCmd[0], "automeasure") == 0)
+        {
+            return cmdAutoMeasure(&eviDense, argcCmd, argvCmd);
         }
         else if (strcmp(argvCmd[0], "help") == 0)
 		{

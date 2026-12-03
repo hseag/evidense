@@ -6,7 +6,7 @@ The instrument firmware controls the behavior of the eviDense UV Photometer devi
 
 The firmware artifact produced by this repository is:
 
-- [firmware/evidense-0.8.2.srec](https://hseag.github.io/evidense/pre-release/firmware/evidense-0.8.2.srec){: download="evidense-0.8.2.srec" }
+- [firmware/evidense-0.10.0.srec](https://hseag.github.io/evidense/pre-release/firmware/evidense-0.10.0.srec){: download="evidense-0.10.0.srec" }
 
 ## What to Check in Practice
 

@@ -14,7 +14,7 @@
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="hse.evidense.device module" href="hse.evidense.device.html" />
+    <link rel="next" title="hse.evidense.ctl module" href="hse.evidense.ctl.html" />
     <link rel="prev" title="hse.evidense.cli module" href="hse.evidense.cli.html" />
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
@@ -35,6 +35,83 @@
             
   <section id="module-hse.evidense.constants">
 <span id="hse-evidense-constants-module"></span><h1>hse.evidense.constants module<a class="headerlink" href="#module-hse.evidense.constants" title="Link to this heading">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementProgress">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hse.evidense.constants.</span></span><span class="sig-name descname"><span class="pre">AutoMeasurementProgress</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/constants.html#AutoMeasurementProgress"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementProgress" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementProgress.CUVETTE_INSERTION_DETECTED">
+<span class="sig-name descname"><span class="pre">CUVETTE_INSERTION_DETECTED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementProgress.CUVETTE_INSERTION_DETECTED" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementProgress.DONE_MEASURING">
+<span class="sig-name descname"><span class="pre">DONE_MEASURING</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementProgress.DONE_MEASURING" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementProgress.OFF">
+<span class="sig-name descname"><span class="pre">OFF</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementProgress.OFF" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementProgress.ON">
+<span class="sig-name descname"><span class="pre">ON</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementProgress.ON" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementProgress.START_MEASURING">
+<span class="sig-name descname"><span class="pre">START_MEASURING</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementProgress.START_MEASURING" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hse.evidense.constants.</span></span><span class="sig-name descname"><span class="pre">AutoMeasurementResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/constants.html#AutoMeasurementResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.CUVETTE_GUIDE_IS_NOT_EMPTY">
+<span class="sig-name descname"><span class="pre">CUVETTE_GUIDE_IS_NOT_EMPTY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">7</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.CUVETTE_GUIDE_IS_NOT_EMPTY" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.IN_PROGRESS">
+<span class="sig-name descname"><span class="pre">IN_PROGRESS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.IN_PROGRESS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.REMOVED_WHILE_WAITING">
+<span class="sig-name descname"><span class="pre">REMOVED_WHILE_WAITING</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.REMOVED_WHILE_WAITING" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.SIGNAL_LEVEL_MISMATCH">
+<span class="sig-name descname"><span class="pre">SIGNAL_LEVEL_MISMATCH</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.SIGNAL_LEVEL_MISMATCH" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.STOPPED">
+<span class="sig-name descname"><span class="pre">STOPPED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.STOPPED" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.SUCCESS">
+<span class="sig-name descname"><span class="pre">SUCCESS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.SUCCESS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.TIMEOUT_OVERALL">
+<span class="sig-name descname"><span class="pre">TIMEOUT_OVERALL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.TIMEOUT_OVERALL" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.AutoMeasurementResult.UNDEFINED">
+<span class="sig-name descname"><span class="pre">UNDEFINED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#hse.evidense.constants.AutoMeasurementResult.UNDEFINED" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="hse.evidense.constants.DictKeys">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hse.evidense.constants.</span></span><span class="sig-name descname"><span class="pre">DictKeys</span></span><a class="reference internal" href="_modules/hse/evidense/constants.html#DictKeys"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.constants.DictKeys" title="Link to this definition">¶</a></dt>
@@ -156,8 +233,13 @@
 <dd></dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.DictKeys.BLANK_CORRECTION">
+<span class="sig-name descname"><span class="pre">BLANK_CORRECTION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'blank_correction'</span></span><a class="headerlink" href="#hse.evidense.constants.DictKeys.BLANK_CORRECTION" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="hse.evidense.constants.DictKeys.BUFFER_BLANK">
-<span class="sig-name descname"><span class="pre">BUFFER_BLANK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'f_a_buffer_blank'</span></span><a class="headerlink" href="#hse.evidense.constants.DictKeys.BUFFER_BLANK" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">BUFFER_BLANK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'a_buffer_blank'</span></span><a class="headerlink" href="#hse.evidense.constants.DictKeys.BUFFER_BLANK" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -203,11 +285,6 @@
 <dl class="py attribute">
 <dt class="sig sig-object py" id="hse.evidense.constants.DictKeys.ERRORS">
 <span class="sig-name descname"><span class="pre">ERRORS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'errors'</span></span><a class="headerlink" href="#hse.evidense.constants.DictKeys.ERRORS" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="hse.evidense.constants.DictKeys.FACTORS">
-<span class="sig-name descname"><span class="pre">FACTORS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'factors'</span></span><a class="headerlink" href="#hse.evidense.constants.DictKeys.FACTORS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -547,6 +624,46 @@
 <dt class="sig sig-object py" id="hse.evidense.constants.Index">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hse.evidense.constants.</span></span><span class="sig-name descname"><span class="pre">Index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/constants.html#Index"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.constants.Index" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_BASELINE_SAMPLE_COUNT">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_BASELINE_SAMPLE_COUNT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">60</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_BASELINE_SAMPLE_COUNT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">63</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_INSERT_THRESHOLD_PERMILLE">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_INSERT_THRESHOLD_PERMILLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">61</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_INSERT_THRESHOLD_PERMILLE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_PERSISTENCE_COUNT">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_PERSISTENCE_COUNT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">66</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_PERSISTENCE_COUNT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">62</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">65</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="hse.evidense.constants.Index.AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT">
+<span class="sig-name descname"><span class="pre">AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">67</span></span><a class="headerlink" href="#hse.evidense.constants.Index.AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="hse.evidense.constants.Index.LAST_MEASUREMENT_COUNT">
 <span class="sig-name descname"><span class="pre">LAST_MEASUREMENT_COUNT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></span><a class="headerlink" href="#hse.evidense.constants.Index.LAST_MEASUREMENT_COUNT" title="Link to this definition">¶</a></dt>
@@ -989,18 +1106,24 @@
 <li class="toctree-l1 current"><a class="reference internal" href="hse.html">hse namespace</a><ul class="current">
 <li class="toctree-l2 current"><a class="reference internal" href="hse.html#subpackages">Subpackages</a><ul class="current">
 <li class="toctree-l3 current"><a class="reference internal" href="hse.evidense.html">hse.evidense package</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementEvent"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementEvent</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementProgress"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementProgress</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementResult"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementResult</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementStatus"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementStatus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.BlankCorrection"><code class="docutils literal notranslate"><span class="pre">BlankCorrection</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.BlankCorrectionProfile"><code class="docutils literal notranslate"><span class="pre">BlankCorrectionProfile</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Channel"><code class="docutils literal notranslate"><span class="pre">Channel</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Device"><code class="docutils literal notranslate"><span class="pre">Device</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.DeviceEvent"><code class="docutils literal notranslate"><span class="pre">DeviceEvent</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.DeviceSettings"><code class="docutils literal notranslate"><span class="pre">DeviceSettings</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.DictKeys"><code class="docutils literal notranslate"><span class="pre">DictKeys</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Error"><code class="docutils literal notranslate"><span class="pre">Error</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Factors"><code class="docutils literal notranslate"><span class="pre">Factors</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Index"><code class="docutils literal notranslate"><span class="pre">Index</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Kit"><code class="docutils literal notranslate"><span class="pre">Kit</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.LevellingChannelResult"><code class="docutils literal notranslate"><span class="pre">LevellingChannelResult</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.LevellingResult"><code class="docutils literal notranslate"><span class="pre">LevellingResult</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Measurement"><code class="docutils literal notranslate"><span class="pre">Measurement</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Quadruple"><code class="docutils literal notranslate"><span class="pre">Quadruple</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.RawMeasurementEvent"><code class="docutils literal notranslate"><span class="pre">RawMeasurementEvent</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Results"><code class="docutils literal notranslate"><span class="pre">Results</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Run"><code class="docutils literal notranslate"><span class="pre">Run</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Selftest"><code class="docutils literal notranslate"><span class="pre">Selftest</span></code></a></li>
@@ -1009,6 +1132,7 @@
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.StorageMeasurement"><code class="docutils literal notranslate"><span class="pre">StorageMeasurement</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.StorageMeasurementEntry"><code class="docutils literal notranslate"><span class="pre">StorageMeasurementEntry</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.TypeOf"><code class="docutils literal notranslate"><span class="pre">TypeOf</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.UnknownDeviceEvent"><code class="docutils literal notranslate"><span class="pre">UnknownDeviceEvent</span></code></a></li>
 <li class="toctree-l4 current"><a class="reference internal" href="hse.evidense.html#submodules">Submodules</a></li>
 </ul>
 </li>
@@ -1025,7 +1149,7 @@
   <li><a href="hse.html">hse namespace</a><ul>
   <li><a href="hse.evidense.html">hse.evidense package</a><ul>
       <li>Previous: <a href="hse.evidense.cli.html" title="previous chapter">hse.evidense.cli module</a></li>
-      <li>Next: <a href="hse.evidense.device.html" title="next chapter">hse.evidense.device module</a></li>
+      <li>Next: <a href="hse.evidense.ctl.html" title="next chapter">hse.evidense.ctl module</a></li>
   </ul></li>
   </ul></li>
   </ul></li>
@@ -1047,7 +1171,7 @@
       &#169;.
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
       |

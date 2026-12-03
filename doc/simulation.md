@@ -24,12 +24,12 @@ The simulator is provided as a Python package with the console script
 Example installation from the repository root:
 
 ```powershell
-python -m pip install https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.2.0-py3-none-any.whl
+python -m pip install https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.3.0-py3-none-any.whl
 ```
 
 or download it
 
-[`hse_simulator-0.2.0-py3-none-any.whl`](https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.2.0-py3-none-any.whl){ download="hse_simulator-0.2.0-py3-none-any.whl" }
+[`hse_simulator-0.3.0-py3-none-any.whl`](https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.3.0-py3-none-any.whl){ download="hse_simulator-0.3.0-py3-none-any.whl" }
 
 
 This installs:

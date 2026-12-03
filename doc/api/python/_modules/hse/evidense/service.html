@@ -43,7 +43,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">USB</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.device</span><span class="w"> </span><span class="kn">import</span> <span class="n">Device</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.kit</span><span class="w"> </span><span class="kn">import</span> <span class="n">Kit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.blank_correction_profile</span><span class="w"> </span><span class="kn">import</span> <span class="n">BlankCorrectionProfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.run</span><span class="w"> </span><span class="kn">import</span> <span class="n">Run</span>
 
 <span class="n">_LOCKS</span> <span class="o">=</span> <span class="p">{}</span>
@@ -96,14 +96,23 @@
         <span class="s2">"count"</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">_count</span><span class="p">,</span>
         <span class="s2">"next_state"</span><span class="p">:</span> <span class="n">_run_state_name</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">_state</span><span class="p">),</span>
         <span class="s2">"measurement_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">storage</span><span class="p">),</span>
-        <span class="s2">"has_factors"</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"has_blank_correction"</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">_blank_correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">}</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_kit_payload</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_auto_measurement_payload</span><span class="p">(</span><span class="n">status</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"progress"</span><span class="p">:</span> <span class="n">status</span><span class="o">.</span><span class="n">progress</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+        <span class="s2">"progress_code"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">progress</span><span class="p">),</span>
+        <span class="s2">"result"</span><span class="p">:</span> <span class="n">status</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+        <span class="s2">"result_code"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">result</span><span class="p">),</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_blank_correction_profile_payload</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"file"</span><span class="p">:</span> <span class="n">filename</span><span class="p">,</span>
-        <span class="s2">"kit"</span><span class="p">:</span> <span class="n">Kit</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">to_json</span><span class="p">(),</span>
+        <span class="s2">"blank_correction_profile"</span><span class="p">:</span> <span class="n">BlankCorrectionProfile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">to_json</span><span class="p">(),</span>
     <span class="p">}</span>
 
 
@@ -210,8 +219,10 @@
 
 <div class="viewcode-block" id="init_run">
 <a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.init_run">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">init_run</span><span class="p">(</span><span class="n">nr_of_blanks</span><span class="p">,</span> <span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">no_purity_ratio_260_280_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-    <span class="n">working_dir</span><span class="p">,</span> <span class="n">data_file</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">init_run</span><span class="p">(</span><span class="n">nr_of_blanks</span><span class="p">,</span> <span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+             <span class="n">no_purity_ratio_260_280_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">state_file</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">working_dir</span><span class="p">,</span> <span class="n">data_file</span><span class="p">,</span> <span class="n">resolved_state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolved_state_file</span> <span class="k">if</span> <span class="n">state_file</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">state_file</span><span class="p">):</span>
         <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="n">_device_lock_value</span><span class="p">(</span><span class="n">device</span><span class="p">)):</span>
             <span class="n">run</span> <span class="o">=</span> <span class="n">Run</span><span class="p">(</span>
@@ -270,14 +281,148 @@
         <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="n">_device_lock_value</span><span class="p">(</span><span class="n">device</span><span class="p">)):</span>
             <span class="n">run</span> <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">load_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">run</span><span class="o">.</span><span class="n">measure</span><span class="p">(</span><span class="n">comment</span><span class="p">)</span>
+                <span class="n">results</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">measure</span><span class="p">(</span><span class="n">comment</span><span class="p">)</span>
                 <span class="n">run</span><span class="o">.</span><span class="n">save_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
                 <span class="n">snapshot</span> <span class="o">=</span> <span class="n">_run_snapshot</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">state_file</span><span class="p">)</span>
+                <span class="n">snapshot</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">to_json</span><span class="p">()</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]</span>
                 <span class="n">snapshot</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_json_if_exists</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
                 <span class="n">snapshot</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_json_if_exists</span><span class="p">(</span><span class="n">snapshot</span><span class="p">[</span><span class="s2">"data_file"</span><span class="p">])</span>
                 <span class="k">return</span> <span class="n">snapshot</span>
             <span class="k">finally</span><span class="p">:</span>
                 <span class="n">run</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measurement_result_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measurement_result_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measurement_result_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">state_file</span><span class="p">):</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="n">_device_from_state_file</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="n">_device_lock_value</span><span class="p">(</span><span class="n">device</span><span class="p">)):</span>
+            <span class="n">run</span> <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">load_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">results</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">auto_measurement_result</span><span class="p">(</span><span class="n">comment</span><span class="p">)</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">save_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+                <span class="n">snapshot</span> <span class="o">=</span> <span class="n">_run_snapshot</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">state_file</span><span class="p">)</span>
+                <span class="n">snapshot</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">to_json</span><span class="p">()</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]</span>
+                <span class="n">snapshot</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_json_if_exists</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+                <span class="n">snapshot</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_json_if_exists</span><span class="p">(</span><span class="n">snapshot</span><span class="p">[</span><span class="s2">"data_file"</span><span class="p">])</span>
+                <span class="k">return</span> <span class="n">snapshot</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="last_measurements_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.last_measurements_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">last_measurements_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Backward-compatible name for :func:`auto_measurement_result_run_state`."""</span>
+    <span class="k">return</span> <span class="n">auto_measurement_result_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_auto_measure_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">operation</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">state_file</span><span class="p">):</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="n">_device_from_state_file</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"device"</span><span class="p">,</span> <span class="n">_device_lock_value</span><span class="p">(</span><span class="n">device</span><span class="p">)):</span>
+            <span class="n">run</span> <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">load_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">status</span> <span class="o">=</span> <span class="n">operation</span><span class="p">(</span><span class="n">run</span><span class="p">)</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">save_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+                <span class="n">snapshot</span> <span class="o">=</span> <span class="n">_run_snapshot</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">state_file</span><span class="p">)</span>
+                <span class="n">snapshot</span><span class="p">[</span><span class="s2">"auto_measurement"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_auto_measurement_payload</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+                <span class="n">snapshot</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_json_if_exists</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
+                <span class="k">return</span> <span class="n">snapshot</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="auto_measure_baseline_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_baseline_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_baseline_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_auto_measure_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">run</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">auto_measure_baseline</span><span class="p">())</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measure_start_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_start_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_start_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">events_enabled</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_auto_measure_run_state</span><span class="p">(</span>
+        <span class="n">state_file</span><span class="p">,</span>
+        <span class="k">lambda</span> <span class="n">run</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">auto_measure_start</span><span class="p">(</span><span class="n">events_enabled</span><span class="o">=</span><span class="n">events_enabled</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measure_stop_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_stop_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_stop_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_auto_measure_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">run</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">auto_measure_stop</span><span class="p">())</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measure_status_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_status_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_status_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_auto_measure_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">run</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">auto_measure_status</span><span class="p">())</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measurement_wait_for_completion_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measurement_wait_for_completion_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measurement_wait_for_completion_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">timeout_ms</span><span class="o">=</span><span class="mi">60000</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_auto_measure_run_state</span><span class="p">(</span>
+        <span class="n">state_file</span><span class="p">,</span>
+        <span class="k">lambda</span> <span class="n">run</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">auto_measurement_wait_for_completion</span><span class="p">(</span><span class="n">timeout_ms</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measure_baseline">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_baseline">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_baseline</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">auto_measure_baseline_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measurement_result">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measurement_result">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measurement_result</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">auto_measurement_result_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measure_start">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_start">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_start</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">events_enabled</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">auto_measure_start_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">events_enabled</span><span class="o">=</span><span class="n">events_enabled</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measure_stop">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_stop">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_stop</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">auto_measure_stop_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measure_status">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measure_status">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measure_status</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">auto_measure_status_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="auto_measurement_wait_for_completion">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.auto_measurement_wait_for_completion">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">auto_measurement_wait_for_completion</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timeout_ms</span><span class="o">=</span><span class="mi">60000</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">auto_measurement_wait_for_completion_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">timeout_ms</span><span class="p">)</span></div>
 
 
 
@@ -341,26 +486,26 @@
 
 
 
-<div class="viewcode-block" id="add_kit_to_run">
-<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.add_kit_to_run">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_kit_to_run</span><span class="p">(</span><span class="n">kit_file</span><span class="p">,</span> <span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<div class="viewcode-block" id="add_blank_correction_profile_to_run">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.add_blank_correction_profile_to_run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_blank_correction_profile_to_run</span><span class="p">(</span><span class="n">profile_file</span><span class="p">,</span> <span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">working_dir</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_run_paths</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isabs</span><span class="p">(</span><span class="n">kit_file</span><span class="p">):</span>
-        <span class="n">kit_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">kit_file</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">add_kit_to_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">kit_file</span><span class="p">)</span></div>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isabs</span><span class="p">(</span><span class="n">profile_file</span><span class="p">):</span>
+        <span class="n">profile_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">profile_file</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">add_blank_correction_profile_to_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">profile_file</span><span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="add_kit_to_run_state">
-<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.add_kit_to_run_state">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_kit_to_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">kit_file</span><span class="p">):</span>
+<div class="viewcode-block" id="add_blank_correction_profile_to_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.add_blank_correction_profile_to_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_blank_correction_profile_to_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">profile_file</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">state_file</span><span class="p">):</span>
         <span class="n">run</span> <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">load_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">run</span><span class="o">.</span><span class="n">import_kit</span><span class="p">(</span><span class="n">kit_file</span><span class="p">)</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">import_blank_correction_profile</span><span class="p">(</span><span class="n">profile_file</span><span class="p">)</span>
             <span class="n">run</span><span class="o">.</span><span class="n">save_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
             <span class="n">snapshot</span> <span class="o">=</span> <span class="n">_run_snapshot</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">state_file</span><span class="p">)</span>
-            <span class="n">snapshot</span><span class="p">[</span><span class="s2">"kit_file"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kit_file</span>
+            <span class="n">snapshot</span><span class="p">[</span><span class="s2">"blank_correction_profile_file"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profile_file</span>
             <span class="n">snapshot</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_json_if_exists</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">snapshot</span>
         <span class="k">finally</span><span class="p">:</span>
@@ -368,16 +513,16 @@
 
 
 
-<div class="viewcode-block" id="add_kit_content_to_run_state">
-<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.add_kit_content_to_run_state">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_kit_content_to_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">kit</span><span class="p">):</span>
+<div class="viewcode-block" id="add_blank_correction_profile_content_to_run_state">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.add_blank_correction_profile_content_to_run_state">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_blank_correction_profile_content_to_run_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">,</span> <span class="n">profile</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">state_file</span><span class="p">):</span>
         <span class="n">run</span> <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">load_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">run</span><span class="o">.</span><span class="n">import_kit_content</span><span class="p">(</span><span class="n">kit</span><span class="p">)</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">import_blank_correction_profile_content</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span>
             <span class="n">run</span><span class="o">.</span><span class="n">save_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
             <span class="n">snapshot</span> <span class="o">=</span> <span class="n">_run_snapshot</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">state_file</span><span class="p">)</span>
-            <span class="n">snapshot</span><span class="p">[</span><span class="s2">"kit"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kit</span>
+            <span class="n">snapshot</span><span class="p">[</span><span class="s2">"blank_correction_profile"</span><span class="p">]</span> <span class="o">=</span> <span class="n">profile</span>
             <span class="n">snapshot</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_read_json_if_exists</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">snapshot</span>
         <span class="k">finally</span><span class="p">:</span>
@@ -412,24 +557,24 @@
 
 
 
-<div class="viewcode-block" id="create_kit">
-<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.create_kit">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">create_kit</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">file1</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">file2</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<div class="viewcode-block" id="create_blank_correction_profile">
+<a class="viewcode-back" href="../../../hse.evidense.service.html#hse.evidense.service.create_blank_correction_profile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_blank_correction_profile</span><span class="p">(</span><span class="n">working_dir</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">file1</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">file2</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">comment</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">working_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">working_dir</span><span class="p">)</span>
     <span class="n">state_file</span> <span class="o">=</span> <span class="n">resolve_state_path</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">_acquire_lock</span><span class="p">(</span><span class="s2">"run"</span><span class="p">,</span> <span class="n">state_file</span><span class="p">):</span>
         <span class="n">run</span> <span class="o">=</span> <span class="n">Run</span><span class="o">.</span><span class="n">load_state</span><span class="p">(</span><span class="n">state_file</span><span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">file2</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">kit_file</span> <span class="o">=</span> <span class="n">_resolve_path</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">file1</span><span class="p">)</span>
-                <span class="n">run</span><span class="o">.</span><span class="n">export_as_kit</span><span class="p">(</span><span class="n">kit_file</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span>
-                <span class="k">return</span> <span class="n">_kit_payload</span><span class="p">(</span><span class="n">kit_file</span><span class="p">)</span>
+                <span class="n">profile_file</span> <span class="o">=</span> <span class="n">_resolve_path</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">file1</span><span class="p">)</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">export_as_blank_correction_profile</span><span class="p">(</span><span class="n">profile_file</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span>
+                <span class="k">return</span> <span class="n">_blank_correction_profile_payload</span><span class="p">(</span><span class="n">profile_file</span><span class="p">)</span>
 
             <span class="n">run_file</span> <span class="o">=</span> <span class="n">_resolve_path</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">file1</span><span class="p">)</span>
-            <span class="n">kit</span> <span class="o">=</span> <span class="n">Kit</span><span class="o">.</span><span class="n">from_run</span><span class="p">(</span><span class="n">run_file</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span>
-            <span class="n">kit_file</span> <span class="o">=</span> <span class="n">_resolve_path</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">file2</span><span class="p">)</span>
-            <span class="n">kit</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">kit_file</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">_kit_payload</span><span class="p">(</span><span class="n">kit_file</span><span class="p">)</span>
+            <span class="n">profile</span> <span class="o">=</span> <span class="n">BlankCorrectionProfile</span><span class="o">.</span><span class="n">from_run</span><span class="p">(</span><span class="n">run_file</span><span class="p">,</span> <span class="n">comment</span><span class="p">)</span>
+            <span class="n">profile_file</span> <span class="o">=</span> <span class="n">_resolve_path</span><span class="p">(</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">file2</span><span class="p">)</span>
+            <span class="n">profile</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">profile_file</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">_blank_correction_profile_payload</span><span class="p">(</span><span class="n">profile_file</span><span class="p">)</span>
         <span class="k">finally</span><span class="p">:</span>
             <span class="n">run</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
 
@@ -489,7 +634,7 @@
       &#169;.
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
     </div>

@@ -1,7 +1,7 @@
-hse.evidense.kit module
+hse.evidense.ctl module
 =======================
 
-.. automodule:: hse.evidense.kit
+.. automodule:: hse.evidense.ctl
    :members:
    :show-inheritance:
    :undoc-members:

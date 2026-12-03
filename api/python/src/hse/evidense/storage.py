@@ -33,9 +33,14 @@ class StorageMeasurementEntry:
         else:
             return True
             
-    def apply_results(self, factors, device_settings):
+    def apply_results(self, blank_correction, device_settings):
         """Calculate and write results back into the underlying JSON node."""
-        self.node[DictKeys.RESULTS] = self.measurement.results(factors = factors, device_settings = device_settings).to_json()
+        self.results = self.measurement.results(
+            blank_correction=blank_correction,
+            device_settings=device_settings,
+        )
+        self.node[DictKeys.RESULTS] = self.results.to_json()
+        return self.results
         
     @staticmethod
     def from_json(node):
@@ -194,6 +199,11 @@ class StorageMeasurement:
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames, delimiter=";")
             writer.writeheader()
             for measurement in data[constants.DictKeys.MEASUREMENTS]:
+                air = measurement.get(constants.DictKeys.AIR) or {}
+
+                def air_value(channel, value):
+                    return air.get(channel, {}).get(value, "")
+
                 dsDNA = ""
                 ssDNA = ""
                 ssRNA = ""
@@ -225,14 +235,14 @@ class StorageMeasurement:
                                  constants.DictKeys.BASELINE_280_SAMPLE:        measurement[constants.DictKeys.BASELINE][constants.DictKeys.CH_280][constants.DictKeys.SAMPLE],
                                  constants.DictKeys.BASELINE_340_REFERENCE:     measurement[constants.DictKeys.BASELINE][constants.DictKeys.CH_340][constants.DictKeys.REFERENCE],
                                  constants.DictKeys.BASELINE_340_SAMPLE:        measurement[constants.DictKeys.BASELINE][constants.DictKeys.CH_340][constants.DictKeys.SAMPLE],
-                                 constants.DictKeys.AIR_230_REFERENCE:          measurement[constants.DictKeys.AIR][constants.DictKeys.CH_230][constants.DictKeys.REFERENCE],
-                                 constants.DictKeys.AIR_230_SAMPLE:             measurement[constants.DictKeys.AIR][constants.DictKeys.CH_230][constants.DictKeys.SAMPLE],
-                                 constants.DictKeys.AIR_260_REFERENCE:          measurement[constants.DictKeys.AIR][constants.DictKeys.CH_260][constants.DictKeys.REFERENCE],
-                                 constants.DictKeys.AIR_260_SAMPLE:             measurement[constants.DictKeys.AIR][constants.DictKeys.CH_260][constants.DictKeys.SAMPLE],
-                                 constants.DictKeys.AIR_280_REFERENCE:          measurement[constants.DictKeys.AIR][constants.DictKeys.CH_280][constants.DictKeys.REFERENCE],
-                                 constants.DictKeys.AIR_280_SAMPLE:             measurement[constants.DictKeys.AIR][constants.DictKeys.CH_280][constants.DictKeys.SAMPLE],
-                                 constants.DictKeys.AIR_340_REFERENCE:          measurement[constants.DictKeys.AIR][constants.DictKeys.CH_340][constants.DictKeys.REFERENCE],
-                                 constants.DictKeys.AIR_340_SAMPLE:             measurement[constants.DictKeys.AIR][constants.DictKeys.CH_340][constants.DictKeys.SAMPLE],
+                                 constants.DictKeys.AIR_230_REFERENCE:          air_value(constants.DictKeys.CH_230, constants.DictKeys.REFERENCE),
+                                 constants.DictKeys.AIR_230_SAMPLE:             air_value(constants.DictKeys.CH_230, constants.DictKeys.SAMPLE),
+                                 constants.DictKeys.AIR_260_REFERENCE:          air_value(constants.DictKeys.CH_260, constants.DictKeys.REFERENCE),
+                                 constants.DictKeys.AIR_260_SAMPLE:             air_value(constants.DictKeys.CH_260, constants.DictKeys.SAMPLE),
+                                 constants.DictKeys.AIR_280_REFERENCE:          air_value(constants.DictKeys.CH_280, constants.DictKeys.REFERENCE),
+                                 constants.DictKeys.AIR_280_SAMPLE:             air_value(constants.DictKeys.CH_280, constants.DictKeys.SAMPLE),
+                                 constants.DictKeys.AIR_340_REFERENCE:          air_value(constants.DictKeys.CH_340, constants.DictKeys.REFERENCE),
+                                 constants.DictKeys.AIR_340_SAMPLE:             air_value(constants.DictKeys.CH_340, constants.DictKeys.SAMPLE),
                                  constants.DictKeys.SAMPLE_230_REFERENCE:       measurement[constants.DictKeys.SAMPLE][constants.DictKeys.CH_230][constants.DictKeys.REFERENCE],
                                  constants.DictKeys.SAMPLE_230_SAMPLE:          measurement[constants.DictKeys.SAMPLE][constants.DictKeys.CH_230][constants.DictKeys.SAMPLE],
                                  constants.DictKeys.SAMPLE_260_REFERENCE:       measurement[constants.DictKeys.SAMPLE][constants.DictKeys.CH_260][constants.DictKeys.REFERENCE],

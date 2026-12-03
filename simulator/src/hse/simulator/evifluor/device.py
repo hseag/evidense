@@ -29,6 +29,8 @@ class EviFluorStatusLed(IntEnum):
 
 
 class EviFluorSimulation(SimulationBase):
+    LAST_MEASUREMENTS_CAPACITY = 20
+
     def __init__(self):
         super().__init__()
         self.reset_state()
@@ -87,7 +89,7 @@ class EviFluorSimulation(SimulationBase):
             self.last_measurement_count += 1
             self.last_measurements.insert(0, value)
 
-            if len(self.last_measurements) > 20:
+            if len(self.last_measurements) > self.LAST_MEASUREMENTS_CAPACITY:
                 del self.last_measurements[-1]
 
             return value
@@ -103,6 +105,7 @@ class EviFluorSimulation(SimulationBase):
     def handle_baseline_command(self, args) -> str:
         if len(args) == 1:
             self.last_measurement_count = 0
+            self.last_measurements = []
             return "G"
         return f"E {Error.EVI_INVALID_PARAMETER}"
 

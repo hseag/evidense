@@ -7,7 +7,7 @@ The eviFamily simulator supports eviDense development and workflow testing witho
 Install the simulator package from the current publication:
 
 ```bash
-python -m pip install https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.2.0-py3-none-any.whl
+python -m pip install https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.3.0-py3-none-any.whl
 ```
 
 ## Start eviDense Simulation

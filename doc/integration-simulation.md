@@ -12,7 +12,7 @@ opening the device as `SIMULATION`.
 Install the simulator package from the current publication:
 
 ```powershell
-python -m pip install https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.2.0-py3-none-any.whl
+python -m pip install https://hseag.github.io/evidense/pre-release/simulator/dist/hse_simulator-0.3.0-py3-none-any.whl
 ```
 
 ## Start the Simulator

@@ -86,10 +86,6 @@ public class Results(double dsDNA, double ssDNA, double ssRNA, double purityRati
     /// Converts the current instance to a JSON representation.
     /// </summary>
     /// <returns>A <see cref="JsonNode"/> representing the current object.</returns>
-    /// <summary>
-    /// Converts the factors to a JSON representation.
-    /// </summary>
-    /// <returns>A JSON node representing the factors.</returns>
     public JsonNode ToJson()
     {
         JsonObject obj = new()
@@ -186,65 +182,65 @@ public class Results(double dsDNA, double ssDNA, double ssRNA, double purityRati
 }
 
 /// <summary>
-/// Correction factors due to different light absorption at different wavelengths of the cuvette.
+/// Blank correction due to different light absorption at different wavelengths of the cuvette.
 /// </summary>
 /// <remarks>
-/// Initializes a new instance of the <see cref="Factors"/> class with optional correction factors.
+/// Initializes a new instance of the <see cref="BlankCorrection"/> class with an optional blank correction.
 /// </remarks>
-/// <param name="fAbsorbanceBufferBlank">Correction absorbance for air to blank measurements.</param>
-public class Factors(Quadruple? fAbsorbanceBufferBlank = null)
+/// <param name="absorbanceBufferBlank">Correction absorbance for air-to-blank measurements.</param>
+public class BlankCorrection(Quadruple? absorbanceBufferBlank = null)
 {
     /// <summary>
     /// Gets or sets the correction absorbance for air to blank measurements.
     /// </summary>
-    public Quadruple AbsorbanceBufferBlank { get; set; } = fAbsorbanceBufferBlank ?? new Quadruple(0.0);
+    public Quadruple AbsorbanceBufferBlank { get; set; } = absorbanceBufferBlank ?? new Quadruple(0.0);
 
     /// <summary>
-    /// Returns a string representation of the correction factors.
+    /// Returns a string representation of the blank correction.
     /// </summary>
-    /// <returns>A formatted string displaying the correction factors.</returns>
+    /// <returns>A formatted string displaying the blank correction.</returns>
     public override string ToString()
     {
         return $"absorbanceBufferBlank:{AbsorbanceBufferBlank}";
     }
 
     /// <summary>
-    /// Defines the addition operator for <see cref="Factors"/>.
+    /// Defines the addition operator for <see cref="BlankCorrection"/>.
     /// </summary>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
-    /// <returns>A new <see cref="Factors"/> instance with the sum of corresponding values.</returns>
-    public static Factors operator +(Factors left, Factors right)
+    /// <returns>A new <see cref="BlankCorrection"/> instance with the sum of corresponding values.</returns>
+    public static BlankCorrection operator +(BlankCorrection left, BlankCorrection right)
     {
-        return new Factors
+        return new BlankCorrection
         {
             AbsorbanceBufferBlank = left.AbsorbanceBufferBlank + right.AbsorbanceBufferBlank,
         };
     }
 
     /// <summary>
-    /// Defines the division operator for <see cref="Factors"/>.
+    /// Defines the division operator for <see cref="BlankCorrection"/>.
     /// </summary>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
-    /// <returns>A new <see cref="Factors"/> instance with the quotient of corresponding values.</returns>
-    public static Factors operator /(Factors left, Factors right)
+    /// <returns>A new <see cref="BlankCorrection"/> instance with the quotient of corresponding values.</returns>
+    public static BlankCorrection operator /(BlankCorrection left, BlankCorrection right)
     {
-        return new Factors
+        return new BlankCorrection
         {
             AbsorbanceBufferBlank = left.AbsorbanceBufferBlank / right.AbsorbanceBufferBlank,
         };
     }
 
     /// <summary>
-    /// Defines the division operator for <see cref="Factors"/> with a scalar value.
+    /// Defines the division operator for <see cref="BlankCorrection"/> with a scalar value.
     /// </summary>
     /// <param name="left">The left operand.</param>
     /// <param name="scalar">The scalar value.</param>
-    /// <returns>A new <see cref="Factors"/> instance with each value divided by the scalar.</returns>
-    public static Factors operator /(Factors left, double scalar)
+    /// <returns>A new <see cref="BlankCorrection"/> instance with each value divided by the scalar.</returns>
+    public static BlankCorrection operator /(BlankCorrection left, double scalar)
     {
-        return new Factors
+        return new BlankCorrection
         {
             AbsorbanceBufferBlank = left.AbsorbanceBufferBlank / scalar,
         };
@@ -259,16 +255,17 @@ public class Factors(Quadruple? fAbsorbanceBufferBlank = null)
     }
 
     /// <summary>
-    /// Creates factors from a JSON representation.
+    /// Creates blank correction from a JSON representation.
     /// </summary>
-    /// <param name="node">JSON node containing factor values.</param>
-    /// <returns>A populated factors object.</returns>
-    public static Factors FromJson(JsonNode? node)
+    /// <param name="node">JSON node containing blank-correction values.</param>
+    /// <returns>A populated blank-correction object.</returns>
+    public static BlankCorrection FromJson(JsonNode? node)
     {
         ArgumentNullException.ThrowIfNull(node);
 
-        JsonNode? bufferBlank = node[Dict.BUFFER_BLANK] ?? throw new InvalidOperationException($"{Dict.BUFFER_BLANK} is missing or null");
-        return new Factors(Quadruple.FromJson(bufferBlank));
+        JsonNode? bufferBlank = node[Dict.BUFFER_BLANK] ?? node["f_a_buffer_blank"]
+            ?? throw new InvalidOperationException($"{Dict.BUFFER_BLANK} is missing or null");
+        return new BlankCorrection(Quadruple.FromJson(bufferBlank));
     }
 }
 
@@ -355,6 +352,10 @@ public class Measurement(SingleMeasurement baseline, SingleMeasurement air, Sing
     private readonly SingleMeasurement baseline = baseline;
     private readonly SingleMeasurement air = air;
     private readonly SingleMeasurement sample = sample;
+    private SingleMeasurement ReferenceMeasurement()
+    {
+        return air;
+    }
 
     /// <summary>
     /// Defines the default path length of the cuvette.
@@ -380,7 +381,7 @@ public class Measurement(SingleMeasurement baseline, SingleMeasurement air, Sing
     public Quadruple Absorbance(Quadruple? fAbsorbanceBufferBlank = null, DeviceSettings? deviceSettings = null)
     {
         fAbsorbanceBufferBlank ??= new Quadruple(0.0);
-        Quadruple absorbance = CalculateAbsorbance(air, sample) - fAbsorbanceBufferBlank;
+        Quadruple absorbance = CalculateAbsorbance(ReferenceMeasurement(), sample) - fAbsorbanceBufferBlank;
         if (deviceSettings != null)
         {
             double a280Real = GetTheoreticalDnaAbsorption(deviceSettings.CenterWavelength280);
@@ -409,36 +410,36 @@ public class Measurement(SingleMeasurement baseline, SingleMeasurement air, Sing
     }
 
     /// <summary>
-    /// Computes the correction factors for the measurement. To get valid factors, the sample must not contain DNA or RNA (i.e. buffer only),
+    /// Computes blank correction for the measurement. To get valid correction, the sample must not contain DNA or RNA (i.e. buffer only).
     /// </summary>
-    /// <returns>A <see cref="Factors"/> object containing computed correction factors.</returns>
-    public Factors Factors()
+    /// <returns>A <see cref="BlankCorrection"/> object containing the computed blank correction.</returns>
+    public BlankCorrection BlankCorrection()
     {
-        return new Factors(FactorAbsorbanceBufferBlank());
+        return new BlankCorrection(BlankCorrectionAbsorbance());
     }
 
-    private Quadruple FactorAbsorbanceBufferBlank()
+    private Quadruple BlankCorrectionAbsorbance()
     {
-        Quadruple a = CalculateAbsorbance(air, sample);
+        Quadruple a = CalculateAbsorbance(ReferenceMeasurement(), sample);
         return a;
     }
 
     /// <summary>
-    /// Computes the final results using given correction factors.
+    /// Computes the final results using the supplied blank correction.
     /// </summary>
-    /// <param name="factors">The correction factors.</param>
+    /// <param name="blankCorrection">The blank correction.</param>
     /// <param name="cuvettePathLength">The cuvette path length.</param>
     /// <param name="deviceSettings">Optional device-specific wavelength settings for purity correction.</param>
     /// <returns>A <see cref="Results"/> object containing calculated values.</returns>
-    public Results Results(Factors factors, double cuvettePathLength = DefaultCuvettePathLength, DeviceSettings? deviceSettings = null)
+    public Results Results(BlankCorrection blankCorrection, double cuvettePathLength = DefaultCuvettePathLength, DeviceSettings? deviceSettings = null)
     {
-        var absorbance = Absorbance(factors.AbsorbanceBufferBlank, deviceSettings);
+        var absorbance = Absorbance(blankCorrection.AbsorbanceBufferBlank, deviceSettings);
         return new Results(
-            DsDNA(factors.AbsorbanceBufferBlank, cuvettePathLength, deviceSettings),
-            SsDNA(factors.AbsorbanceBufferBlank, cuvettePathLength, deviceSettings),
-            SsRNA(factors.AbsorbanceBufferBlank, cuvettePathLength, deviceSettings),
-            PurityRatio260_230(factors.AbsorbanceBufferBlank, deviceSettings),
-            PurityRatio260_280(factors.AbsorbanceBufferBlank, deviceSettings),
+            DsDNA(blankCorrection.AbsorbanceBufferBlank, cuvettePathLength, deviceSettings),
+            SsDNA(blankCorrection.AbsorbanceBufferBlank, cuvettePathLength, deviceSettings),
+            SsRNA(blankCorrection.AbsorbanceBufferBlank, cuvettePathLength, deviceSettings),
+            PurityRatio260_230(blankCorrection.AbsorbanceBufferBlank, deviceSettings),
+            PurityRatio260_280(blankCorrection.AbsorbanceBufferBlank, deviceSettings),
             absorbance.Value230,
             absorbance.Value260,
             absorbance.Value280,
@@ -506,13 +507,13 @@ public class Measurement(SingleMeasurement baseline, SingleMeasurement air, Sing
     }
 
     /// <summary>
-    /// Creates factors from a JSON representation.
+    /// Creates blank correction from a JSON representation.
     /// </summary>
-    /// <param name="node">JSON node containing factor values.</param>
-    /// <returns>A populated factors object.</returns>
-    public static global::Hse.EviDense.Factors FactorsFromJson(JsonNode? node)
+    /// <param name="node">JSON node containing blank-correction values.</param>
+    /// <returns>A populated blank-correction object.</returns>
+    public static global::Hse.EviDense.BlankCorrection BlankCorrectionFromJson(JsonNode? node)
     {
-        return global::Hse.EviDense.Factors.FromJson(node);
+        return global::Hse.EviDense.BlankCorrection.FromJson(node);
     }
 
     /// <summary>
@@ -525,7 +526,7 @@ public class Measurement(SingleMeasurement baseline, SingleMeasurement air, Sing
         {
             [Dict.BASELINE] = baseline.ToJson(),
             [Dict.AIR] = air.ToJson(),
-            [Dict.SAMPLE] = sample.ToJson()
+            [Dict.SAMPLE] = sample.ToJson(),
         };
 
         if (!String.IsNullOrEmpty(comment))

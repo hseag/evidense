@@ -9,30 +9,30 @@ using System.Text.Json.Nodes;
 namespace Hse.EviDense;
 
 /// <summary>
-/// Portable container for run factors.
+/// Reusable blank-correction profile with an optional comment.
 /// </summary>
-public class Kit(Factors factors, string? comment = null)
+public class BlankCorrectionProfile(BlankCorrection blankCorrection, string? comment = null)
 {
-    public Factors Factors { get; set; } = factors;
+    public BlankCorrection BlankCorrection { get; set; } = blankCorrection;
 
     public string? Comment { get; set; } = comment;
 
     public override string ToString()
     {
-        return $"factors:{Factors} comment:{Comment}";
+        return $"blank_correction:{BlankCorrection} comment:{Comment}";
     }
 
     public JsonNode ToJson()
     {
-        if (Factors == null)
+        if (BlankCorrection == null)
         {
-            throw new InvalidOperationException("Kit has no factors");
+            throw new InvalidOperationException("Blank correction profile has no blank correction");
         }
 
         return new JsonObject
         {
             [Dict.COMMENT] = Comment,
-            [Dict.FACTORS] = Factors.ToJson(),
+            [Dict.BLANK_CORRECTION] = BlankCorrection.ToJson(),
         };
     }
 
@@ -42,26 +42,28 @@ public class Kit(Factors factors, string? comment = null)
         writer.Write(ToJson().ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    public static Kit Load(string filename)
+    public static BlankCorrectionProfile Load(string filename)
     {
         JsonNode? node = JsonNode.Parse(File.ReadAllText(filename));
         return FromJson(node);
     }
 
-    public static Kit FromJson(JsonNode? node)
+    public static BlankCorrectionProfile FromJson(JsonNode? node)
     {
         ArgumentNullException.ThrowIfNull(node);
 
-        JsonNode? factorsNode = node[Dict.FACTORS] ?? throw new InvalidOperationException("Kit JSON does not contain factors");
-        return new Kit(global::Hse.EviDense.Factors.FromJson(factorsNode), node[Dict.COMMENT]?.GetValue<string>());
+        JsonNode? blankCorrectionNode = node[Dict.BLANK_CORRECTION] ?? node["factors"]
+            ?? throw new InvalidOperationException("Blank correction profile JSON does not contain blank correction");
+        return new BlankCorrectionProfile(global::Hse.EviDense.BlankCorrection.FromJson(blankCorrectionNode), node[Dict.COMMENT]?.GetValue<string>());
     }
 
-    public static Kit FromRun(string filename, string? comment = null)
+    public static BlankCorrectionProfile FromRun(string filename, string? comment = null)
     {
         JsonNode? node = JsonNode.Parse(File.ReadAllText(filename));
         JsonNode? parameters = (node?[Dict.PARAMETERS]) ?? throw new InvalidOperationException("Run JSON does not contain parameters");
-        JsonNode? factorsNode = parameters[Dict.FACTORS] ?? throw new InvalidOperationException("Run JSON does not contain factors");
-        return new Kit(global::Hse.EviDense.Factors.FromJson(factorsNode), comment ?? node?[Dict.COMMENT]?.GetValue<string>());
+        JsonNode? blankCorrectionNode = parameters[Dict.BLANK_CORRECTION] ?? parameters["factors"]
+            ?? throw new InvalidOperationException("Run JSON does not contain blank correction");
+        return new BlankCorrectionProfile(global::Hse.EviDense.BlankCorrection.FromJson(blankCorrectionNode), comment ?? node?[Dict.COMMENT]?.GetValue<string>());
     }
 }
 

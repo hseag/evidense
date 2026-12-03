@@ -4,7 +4,7 @@ using Hse.EviDense;
 internal class Program
 {
     Device device { get; set; }
-    Factors ? factors { get; set; }
+    BlankCorrection? blankCorrection { get; set; }
 
     StorageMeasurement storage{ get; set; }
 
@@ -66,78 +66,114 @@ internal class Program
         //Move the cuvette out of the cuvette guide.
     }
 
-    void MeasureSampleWithBufferOnly(string comment)
+    AutoMeasurementStatus WaitForAutoMeasurementProgress(AutoMeasurementProgress expectedProgress, int timeoutMs = 60000)
     {
-        var baseline = device.Baseline();
-
-        if (device.IsCuvetteHolderEmpty() == true)
+        DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        AutoMeasurementStatus status = device.AutoMeasureStatus();
+        while (status.Progress != expectedProgress
+            && status.Progress != AutoMeasurementProgress.OFF
+            && DateTime.UtcNow < deadline)
         {
-            var volume = 10.0; //Cuvette volume in ul
-            MoveCuvetteInCuvetteGuide();
-            var air = device.Measure();
-
-            Dispense(volume);
-            var sample = device.Measure();
-
-            Aspirate(volume);
-            MoveCuvetteOutOfCuvetteGuide();
-
-            if(device.IsCuvetteHolderEmpty() == false)
-            {
-                throw new Exception("Cuvette is stuck in cuvette guide!");
-            }
-
-            var firstMeasurement = new Measurement(baseline, air, sample);
-            factors = firstMeasurement.Factors();
-
-            storage.Append(firstMeasurement, comment);
-
-            Console.WriteLine($"Calculated factors are: {factors}");
+            Thread.Sleep(50);
+            status = device.AutoMeasureStatus();
         }
-        else
+
+        if (status.Progress != expectedProgress)
+        {
+            throw new TimeoutException($"AutoMeasure did not reach {expectedProgress}: {status.Result}");
+        }
+
+        return status;
+    }
+
+    AutoMeasurementStatus WaitForAutoMeasurementCompletion(int timeoutMs = 60000)
+    {
+        DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        AutoMeasurementStatus status = device.AutoMeasureStatus();
+        while (status.Progress != AutoMeasurementProgress.OFF && DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(50);
+            status = device.AutoMeasureStatus();
+        }
+
+        if (status.Progress != AutoMeasurementProgress.OFF)
+        {
+            throw new TimeoutException("AutoMeasure did not complete before the timeout");
+        }
+
+        return status;
+    }
+
+    Measurement MeasureAutomatically()
+    {
+        if (!device.IsCuvetteHolderEmpty())
         {
             throw new Exception("Cuvette guide must be empty!");
         }
+
+        // The firmware requires a fresh baseline before each AutoMeasure cycle.
+        device.Baseline();
+        AutoMeasurementStatus start = device.AutoMeasureStart();
+        if (start.Result != AutoMeasurementResult.IN_PROGRESS)
+        {
+            throw new Exception($"AutoMeasure did not start: {start.Result}");
+        }
+
+        var volume = 10.0; // Cuvette volume in ul
+        MoveCuvetteInCuvetteGuide();
+        Dispense(volume);
+
+        // Keep the cuvette in the guide until the firmware has completed the
+        // air and sample measurements, then remove the cuvette.
+        WaitForAutoMeasurementProgress(AutoMeasurementProgress.DONE_MEASURING);
+        Aspirate(volume);
+        MoveCuvetteOutOfCuvetteGuide();
+
+        AutoMeasurementStatus status = WaitForAutoMeasurementCompletion();
+        if (status.Result != AutoMeasurementResult.SUCCESS)
+        {
+            throw new Exception($"AutoMeasure failed: {status.Result}");
+        }
+
+        if (!device.IsCuvetteHolderEmpty())
+        {
+            throw new Exception("Cuvette is stuck in cuvette guide!");
+        }
+
+        List<SingleMeasurement> measurements = device.LastMeasurements();
+        if (measurements.Count != 3)
+        {
+            throw new Exception($"Expected three retained measurements, got {measurements.Count}");
+        }
+
+        // The device returns retained measurements newest first: sample, air, baseline.
+        return new Measurement(measurements[2], measurements[1], measurements[0]);
+    }
+
+    void MeasureSampleWithBufferOnly(string comment)
+    {
+        Measurement firstMeasurement = MeasureAutomatically();
+        blankCorrection = firstMeasurement.BlankCorrection();
+
+        storage.Append(firstMeasurement, comment);
+
+        Console.WriteLine($"Calculated blank correction is: {blankCorrection}");
     }
 
     void MeasureSample(string comment)
     {
-        var baseline = device.Baseline();
+        Measurement measurement = MeasureAutomatically();
 
-        if (device.IsCuvetteHolderEmpty() == true)
+        if (blankCorrection == null)
         {
-            var volume = 10.0; //Cuvette volume in ul
-            MoveCuvetteInCuvetteGuide();
-            var air = device.Measure();
-
-            Dispense(volume);
-            var sample = device.Measure();
-
-            Aspirate(volume);
-            MoveCuvetteOutOfCuvetteGuide();
-
-            if (device.IsCuvetteHolderEmpty() == false)
-            {
-                throw new Exception("Cuvette is stuck in cuvette guide!");
-            }
-
-            var measurement = new Measurement(baseline, air, sample);
-
-            if (factors == null)
-            {
-                throw new Exception("Factors can't be null!");
-            }
-
-            var results = measurement.Results(factors);
-
-            storage.AppendWithResults(measurement, results, comment);
-
-            Console.WriteLine($"{comment} : {results}");
+            throw new Exception("Blank correction can't be null!");
         }
-        else
-        {
-            throw new Exception("Cuvette guide must be empty!");
-        }
+
+        var results = measurement.Results(blankCorrection);
+
+        storage.AppendWithResults(measurement, results, comment);
+
+        Console.WriteLine($"{comment} : {results}");
     }
 
     static int Main(string[] args)

@@ -15,7 +15,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="hse.evidense.service module" href="hse.evidense.service.html" />
-    <link rel="prev" title="hse.evidense.rest_server module" href="hse.evidense.rest_server.html" />
+    <link rel="prev" title="hse.evidense.rest_client module" href="hse.evidense.rest_client.html" />
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
   
@@ -65,6 +65,42 @@ calculated automatically and reused for subsequent sample measurements.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="hse.evidense.run.Run.auto_measure_baseline">
+<span class="sig-name descname"><span class="pre">auto_measure_baseline</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.auto_measure_baseline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.auto_measure_baseline" title="Link to this definition">¶</a></dt>
+<dd><p>Acquire the baseline required for automatic measurement.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="hse.evidense.run.Run.auto_measure_start">
+<span class="sig-name descname"><span class="pre">auto_measure_start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">wait_before_measurement_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">auto_off_timeout_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">events_enabled</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.auto_measure_start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.auto_measure_start" title="Link to this definition">¶</a></dt>
+<dd><p>Start automatic measurement.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="hse.evidense.run.Run.auto_measure_status">
+<span class="sig-name descname"><span class="pre">auto_measure_status</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.auto_measure_status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.auto_measure_status" title="Link to this definition">¶</a></dt>
+<dd><p>Return the current automatic measurement firmware status.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="hse.evidense.run.Run.auto_measure_stop">
+<span class="sig-name descname"><span class="pre">auto_measure_stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.auto_measure_stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.auto_measure_stop" title="Link to this definition">¶</a></dt>
+<dd><p>Stop the automatic measurement sequence.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="hse.evidense.run.Run.auto_measurement_result">
+<span class="sig-name descname"><span class="pre">auto_measurement_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">comment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.auto_measurement_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.auto_measurement_result" title="Link to this definition">¶</a></dt>
+<dd><p>Store retained values and return the newly calculated result or None.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="hse.evidense.run.Run.auto_measurement_wait_for_completion">
+<span class="sig-name descname"><span class="pre">auto_measurement_wait_for_completion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.auto_measurement_wait_for_completion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.auto_measurement_wait_for_completion" title="Link to this definition">¶</a></dt>
+<dd><p>Wait for automatic measurement completion and return its final status.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="hse.evidense.run.Run.check_empty">
 <span class="sig-name descname"><span class="pre">check_empty</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.check_empty"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.check_empty" title="Link to this definition">¶</a></dt>
 <dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if the cuvette holder is empty.</p>
@@ -77,27 +113,27 @@ calculated automatically and reused for subsequent sample measurements.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="hse.evidense.run.Run.export_as_blank_correction_profile">
+<span class="sig-name descname"><span class="pre">export_as_blank_correction_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.export_as_blank_correction_profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.export_as_blank_correction_profile" title="Link to this definition">¶</a></dt>
+<dd><p>Export the current blank correction as a profile JSON file.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="hse.evidense.run.Run.export_as_csv">
 <span class="sig-name descname"><span class="pre">export_as_csv</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.export_as_csv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.export_as_csv" title="Link to this definition">¶</a></dt>
 <dd><p>Export the measurement storage as CSV.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="hse.evidense.run.Run.export_as_kit">
-<span class="sig-name descname"><span class="pre">export_as_kit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comment</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.export_as_kit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.export_as_kit" title="Link to this definition">¶</a></dt>
-<dd><p>Export the current factors as a kit JSON file.</p>
+<dt class="sig sig-object py" id="hse.evidense.run.Run.import_blank_correction_profile">
+<span class="sig-name descname"><span class="pre">import_blank_correction_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.import_blank_correction_profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.import_blank_correction_profile" title="Link to this definition">¶</a></dt>
+<dd><p>Import a blank correction profile from a JSON file.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="hse.evidense.run.Run.import_kit">
-<span class="sig-name descname"><span class="pre">import_kit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.import_kit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.import_kit" title="Link to this definition">¶</a></dt>
-<dd><p>Import factors from a kit JSON file.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="hse.evidense.run.Run.import_kit_content">
-<span class="sig-name descname"><span class="pre">import_kit_content</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.import_kit_content"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.import_kit_content" title="Link to this definition">¶</a></dt>
-<dd><p>Import factors from an in-memory kit JSON dictionary.</p>
+<dt class="sig sig-object py" id="hse.evidense.run.Run.import_blank_correction_profile_content">
+<span class="sig-name descname"><span class="pre">import_blank_correction_profile_content</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/hse/evidense/run.html#Run.import_blank_correction_profile_content"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hse.evidense.run.Run.import_blank_correction_profile_content" title="Link to this definition">¶</a></dt>
+<dd><p>Import an in-memory blank correction profile JSON dictionary.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -161,18 +197,24 @@ storage.</p>
 <li class="toctree-l1 current"><a class="reference internal" href="hse.html">hse namespace</a><ul class="current">
 <li class="toctree-l2 current"><a class="reference internal" href="hse.html#subpackages">Subpackages</a><ul class="current">
 <li class="toctree-l3 current"><a class="reference internal" href="hse.evidense.html">hse.evidense package</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementEvent"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementEvent</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementProgress"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementProgress</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementResult"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementResult</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.AutoMeasurementStatus"><code class="docutils literal notranslate"><span class="pre">AutoMeasurementStatus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.BlankCorrection"><code class="docutils literal notranslate"><span class="pre">BlankCorrection</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.BlankCorrectionProfile"><code class="docutils literal notranslate"><span class="pre">BlankCorrectionProfile</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Channel"><code class="docutils literal notranslate"><span class="pre">Channel</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Device"><code class="docutils literal notranslate"><span class="pre">Device</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.DeviceEvent"><code class="docutils literal notranslate"><span class="pre">DeviceEvent</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.DeviceSettings"><code class="docutils literal notranslate"><span class="pre">DeviceSettings</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.DictKeys"><code class="docutils literal notranslate"><span class="pre">DictKeys</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Error"><code class="docutils literal notranslate"><span class="pre">Error</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Factors"><code class="docutils literal notranslate"><span class="pre">Factors</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Index"><code class="docutils literal notranslate"><span class="pre">Index</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Kit"><code class="docutils literal notranslate"><span class="pre">Kit</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.LevellingChannelResult"><code class="docutils literal notranslate"><span class="pre">LevellingChannelResult</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.LevellingResult"><code class="docutils literal notranslate"><span class="pre">LevellingResult</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Measurement"><code class="docutils literal notranslate"><span class="pre">Measurement</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Quadruple"><code class="docutils literal notranslate"><span class="pre">Quadruple</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.RawMeasurementEvent"><code class="docutils literal notranslate"><span class="pre">RawMeasurementEvent</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Results"><code class="docutils literal notranslate"><span class="pre">Results</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Run"><code class="docutils literal notranslate"><span class="pre">Run</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.Selftest"><code class="docutils literal notranslate"><span class="pre">Selftest</span></code></a></li>
@@ -181,6 +223,7 @@ storage.</p>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.StorageMeasurement"><code class="docutils literal notranslate"><span class="pre">StorageMeasurement</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.StorageMeasurementEntry"><code class="docutils literal notranslate"><span class="pre">StorageMeasurementEntry</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.TypeOf"><code class="docutils literal notranslate"><span class="pre">TypeOf</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="hse.evidense.html#hse.evidense.UnknownDeviceEvent"><code class="docutils literal notranslate"><span class="pre">UnknownDeviceEvent</span></code></a></li>
 <li class="toctree-l4 current"><a class="reference internal" href="hse.evidense.html#submodules">Submodules</a></li>
 </ul>
 </li>
@@ -196,7 +239,7 @@ storage.</p>
   <li><a href="modules.html">Documentation overview</a><ul>
   <li><a href="hse.html">hse namespace</a><ul>
   <li><a href="hse.evidense.html">hse.evidense package</a><ul>
-      <li>Previous: <a href="hse.evidense.rest_server.html" title="previous chapter">hse.evidense.rest_server module</a></li>
+      <li>Previous: <a href="hse.evidense.rest_client.html" title="previous chapter">hse.evidense.rest_client module</a></li>
       <li>Next: <a href="hse.evidense.service.html" title="next chapter">hse.evidense.service module</a></li>
   </ul></li>
   </ul></li>
@@ -219,7 +262,7 @@ storage.</p>
       &#169;.
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
       |

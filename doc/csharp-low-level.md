@@ -4,6 +4,7 @@
 
 This chapter describes the low-level C# API.
 It intentionally does not use the [`Run`][run-api] class, because the goal is to show the explicit device workflow.
+For standard liquid-handler integrations, use `Run` with AutoMeasure instead; the explicit baseline, air, and sample sequence in this chapter is an advanced manual workflow.
 
 ## 2. API Overview
 
@@ -14,6 +15,7 @@ Main objects to document:
 - [`Device`][device-api]
 - [`SingleMeasurement`][single-measurement-api]
 - [`Measurement`][measurement-api]
+- [`BlankCorrection`][blank-correction-api]
 - [`DeviceSettings`][device-settings-api]
 - storage-related classes such as [`StorageMeasurement`][storage-measurement-api]
 
@@ -34,6 +36,7 @@ Important low-level [`Device`][device-api] members:
 - [`device.IsCuvetteHolderEmpty()`][device-iscuvetteholderempty-api]
 - [`device.Baseline()`][device-baseline-api]
 - [`device.Measure()`][device-measure-api]
+- `device.AutoMeasureStart()`, `device.AutoMeasureStop()`, and `device.AutoMeasureStatus()`
 - [`device.Logging()`][device-logging-api]
 - `device.Dispose()`
 
@@ -89,16 +92,16 @@ internal class Program
             blankMeasurements.Add(AcquireMeasurement(blankName));
         }
 
-        var factors = new Factors();
+        var blankCorrection = new BlankCorrection();
         foreach (Measurement measurement in blankMeasurements)
         {
-            factors += measurement.Factors();
+            blankCorrection += measurement.BlankCorrection();
         }
-        factors /= blankMeasurements.Count;
+        blankCorrection /= blankMeasurements.Count;
 
         foreach (Measurement measurement in blankMeasurements)
         {
-            var results = measurement.Results(factors, deviceSettings: settings);
+            var results = measurement.Results(blankCorrection, deviceSettings: settings);
             storage.AppendWithResults(measurement, results, measurement.Comment(), device.Logging());
         }
 
@@ -110,7 +113,7 @@ internal class Program
 
         foreach (Measurement measurement in sampleMeasurements)
         {
-            var results = measurement.Results(factors, deviceSettings: settings);
+            var results = measurement.Results(blankCorrection, deviceSettings: settings);
             storage.AppendWithResults(measurement, results, measurement.Comment(), device.Logging());
         }
 
@@ -210,6 +213,38 @@ Each [`SingleMeasurement`][single-measurement-api] contains four wavelength chan
 - 280 nm
 - 340 nm
 
+### Automatic Measurement
+
+Acquire the baseline first and start automatic measurement explicitly afterwards. `Baseline()` does not enable automatic measurement.
+
+```csharp
+device.Baseline();
+AutoMeasurementStatus status = device.AutoMeasureStart();
+
+while (status.Progress != AutoMeasurementProgress.OFF)
+{
+    System.Threading.Thread.Sleep(50);
+    status = device.AutoMeasureStatus();
+}
+
+if (status.Result == AutoMeasurementResult.SUCCESS)
+{
+    List<SingleMeasurement> measurements = device.LastMeasurements();
+}
+```
+
+The firmware keeps the completed measurements in chronological order: baseline, air, sample. `AutoMeasureStart()` must be called for every automatic measurement; `AutoMeasureStop()` stops a pending one.
+
+The UART reader also queues asynchronous firmware events. Retrieve them without interfering with normal commands:
+
+```csharp
+DeviceEvent? deviceEvent = device.NextEvent(timeoutMs: 1000);
+foreach (DeviceEvent pendingEvent in device.PollEvents())
+{
+    // Handle RawMeasurementEvent, AutoMeasurementEvent, or UnknownDeviceEvent.
+}
+```
+
 ## 8. Building a `Measurement`
 
 Create a higher-level [`Measurement`][measurement-api] object from the three acquisitions:
@@ -232,15 +267,15 @@ Calculated assay results can be calculated with [`measurement.Results(...)`][mea
 
 ```csharp
 var settings = DeviceSettings.FromDevice(device);
-var factors = new Factors();
-var results = measurement.Results(factors, deviceSettings: settings);
+var blankCorrection = new BlankCorrection();
+var results = measurement.Results(blankCorrection, deviceSettings: settings);
 ```
 
 Notes:
 
 - wavelength correction may depend on [`DeviceSettings`][device-settings-api]
-- the low-level API keeps factor handling explicit
-- in a production workflow, correction factors typically come from blank measurements, not from the current sample
+- the low-level API keeps blank-correction handling explicit
+- in a production workflow, blank correction typically comes from blank measurements, not from the current sample
 - this is the main difference from [`Run`][run-api], which hides these steps
 
 ## 10. Reading Device Settings
@@ -311,6 +346,7 @@ The [`Run`][run-api] class is intentionally excluded from this chapter because i
 [device-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.Device.html
 [single-measurement-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.SingleMeasurement.html
 [measurement-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.Measurement.html
+[blank-correction-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.BlankCorrection.html
 [device-settings-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.DeviceSettings.html
 [storage-measurement-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.StorageMeasurement.html
 [selftestresult-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.SelfTestResult.html
@@ -330,5 +366,5 @@ The [`Run`][run-api] class is intentionally excluded from this chapter because i
 [selftestresult-hasproblemwithiled230-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.SelfTestResult.html#Hse_EviDense_SelfTestResult_HasProblemWithILed230
 [selftestresult-hasproblemwithsample260-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.SelfTestResult.html#Hse_EviDense_SelfTestResult_HasProblemWithSample260
 [measurement-absorbance-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Absorbance_Hse_EviDense_Quadruple_Hse_EviDense_DeviceSettings_
-[measurement-results-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Results_Hse_EviDense_Factors_System_Double_Hse_EviDense_DeviceSettings_
+[measurement-results-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Results_Hse_EviDense_BlankCorrection_System_Double_Hse_EviDense_DeviceSettings_
 [storage-measurement-exportascsv-api]: https://hseag.github.io/evidense/pre-release/doc/api/csharp/api/Hse.EviDense.StorageMeasurement.html#Hse_EviDense_StorageMeasurement_ExportAsCsv_System_String_

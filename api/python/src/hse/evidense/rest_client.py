@@ -32,7 +32,7 @@ class RestClient:
         return f"{self.base_url}/api/v1/device/{suffix}"
 
     def _run_path(self, run_id, suffix=""):
-        encoded = urllib.parse.quote(run_id)
+        encoded = urllib.parse.quote(str(run_id), safe="")
         if suffix:
             return f"{self.base_url}/api/v1/runs/{encoded}/{suffix}"
         return f"{self.base_url}/api/v1/runs/{encoded}"
@@ -123,6 +123,10 @@ class RestClient:
             payload["device_id"] = self.serial_number
         return self._request_json("POST", f"{self.base_url}/api/v1/runs", payload)
 
+    def run_list(self):
+        """Return persisted runs, newest updated run first."""
+        return self._request_json("GET", f"{self.base_url}/api/v1/runs")
+
     def run_get(self, run_id):
         """Return the current snapshot of a previously created run."""
         return self._request_json("GET", self._run_path(run_id))
@@ -131,13 +135,47 @@ class RestClient:
         """Execute the next step of a run state machine.
 
         The first call performs the baseline step, the second call performs
-        the air step, and the third call performs the sample step.
+        the air step, and the third call performs the sample step. The
+        response always contains ``results``, an empty list when no newly
+        calculated results are available.
         """
         return self._request_json("POST", self._run_path(run_id, "measure"), {"comment": comment})
 
-    def run_addkit(self, run_id, kit):
-        """Import a kit into an active run."""
-        return self._request_json("POST", self._run_path(run_id, "kit/import"), {"kit": kit})
+    def run_last_measurements(self, run_id, comment=None):
+        """Store retained measurements and return the ``results`` list."""
+        return self._request_json(
+            "POST",
+            self._run_path(run_id, "last-measurements"),
+            {"comment": comment},
+        )
+
+    def auto_measurement_result(self, run_id, comment=None):
+        """Store the completed automatic measurement and return its results."""
+        return self.run_last_measurements(run_id, comment)
+
+    def auto_measure_baseline(self, run_id):
+        """Acquire the baseline required before automatic measurement starts."""
+        return self._request_json("POST", self._run_path(run_id, "auto-measure/baseline"), {})
+
+    def auto_measure_start(self, run_id):
+        """Enable automatic measurement without acquiring a new baseline."""
+        return self._request_json("POST", self._run_path(run_id, "auto-measure/start"), {})
+
+    def auto_measure_stop(self, run_id):
+        """Stop automatic measurement."""
+        return self._request_json("POST", self._run_path(run_id, "auto-measure/stop"), {})
+
+    def auto_measure_status(self, run_id):
+        """Return the current firmware auto-measure state and result."""
+        return self._request_json("GET", self._run_path(run_id, "auto-measure/status"))
+
+    def run_import_blank_correction_profile(self, run_id, blank_correction_profile):
+        """Import a blank correction profile into an active run."""
+        return self._request_json(
+            "POST",
+            self._run_path(run_id, "blank-correction-profile/import"),
+            {"blank_correction_profile": blank_correction_profile},
+        )
 
     def run_export_csv(self, run_id):
         """Export the run as CSV and return the generated CSV content."""
@@ -147,16 +185,16 @@ class RestClient:
         """Return the generated JSON data file content for a run."""
         return self._request_json("GET", self._run_path(run_id, "data"))
 
-    def kit_create(self, data, comment=None):
-        """Create a kit from JSON run data.
+    def blank_correction_profile_create(self, data, comment=None):
+        """Create a blank correction profile from JSON run data.
 
         Args:
             data: Full JSON data file content of a completed or partially
                 completed run.
-            comment: Optional comment stored in the generated kit.
+            comment: Optional comment stored in the generated profile.
         """
         payload = {
             "data": data,
             "comment": comment,
         }
-        return self._request_json("POST", f"{self.base_url}/api/v1/kits", payload)
+        return self._request_json("POST", f"{self.base_url}/api/v1/blank-correction-profiles", payload)

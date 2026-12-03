@@ -103,11 +103,13 @@ add_executable(evidense-cli)
 target_sources(evidense-cli PRIVATE
   ${SRC}/main.c
   ${SRC}/cmdbaseline.c
+  ${SRC}/cmdautomeasure.c
   ${SRC}/cmddata.c
   ${SRC}/cmdempty.c
   ${SRC}/cmdexport.c
   ${SRC}/cmdmeasure.c
   ${SRC}/cmdrun.c
+  ${SRC}/runcontext.c
   ${SRC}/cmdsave.c
   ${SRC}/cmdselftest.c
   ${SRC}/json.c

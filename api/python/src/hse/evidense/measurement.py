@@ -60,41 +60,41 @@ class Results:
         """Create a result set from a JSON dictionary."""
         return Results(node[DictKeys.DSDNA], node[DictKeys.SSDNA], node[DictKeys.SSRNA], node[DictKeys.PURITY260_230], node[DictKeys.PURITY260_280], node.get(DictKeys.A230), node.get(DictKeys.A260), node.get(DictKeys.A280), node.get(DictKeys.A340))
         
-class Factors:
+class BlankCorrection:
     """Correction factors derived from blank measurements."""
 
-    def __init__(self, factor_a_buffer_blank = None):
+    def __init__(self, a_buffer_blank = None):
         """Initialize correction factors."""
-        self.f_a_buffer_blank  = factor_a_buffer_blank or Quadruple(0.0)
+        self._a_buffer_blank  = a_buffer_blank or Quadruple(0.0)
 
     def __repr__(self):
-        return "f_a_buffer_blank:{}".format(self.f_a_buffer_blank)
+        return "_a_buffer_blank:{}".format(self._a_buffer_blank)
         
     def __add__(self, rhs):
-        ret = Factors()
+        ret = BlankCorrection()
 
-        ret.f_a_buffer_blank  = self.f_a_buffer_blank  + rhs.f_a_buffer_blank
+        ret._a_buffer_blank  = self._a_buffer_blank  + rhs._a_buffer_blank
 
         return ret
 
     def __truediv__(self, rhs):
-        ret = Factors()
+        ret = BlankCorrection()
 
-        if isinstance(rhs, Factors):
-            ret.f_a_buffer_blank  = self.f_a_buffer_blank  / rhs.f_a_buffer_blank
+        if isinstance(rhs, BlankCorrection):
+            ret._a_buffer_blank  = self._a_buffer_blank  / rhs._a_buffer_blank
         else:
-            ret.f_a_buffer_blank  = self.f_a_buffer_blank  / rhs
+            ret._a_buffer_blank  = self._a_buffer_blank  / rhs
 
         return ret
 
     def to_json(self):
             """Convert the factors to a JSON-compatible dictionary."""
-            return  { DictKeys.BUFFER_BLANK : self.f_a_buffer_blank.to_json()}
+            return  { DictKeys.BUFFER_BLANK : self._a_buffer_blank.to_json()}
 
     @staticmethod
     def from_json(node):
         """Create correction factors from a JSON dictionary."""
-        return Factors( Quadruple.from_json(node[DictKeys.BUFFER_BLANK]))
+        return BlankCorrection( Quadruple.from_json(node[DictKeys.BUFFER_BLANK]))
 
 class Measurement:
     """Represents one baseline-air-sample measurement triplet."""
@@ -109,14 +109,13 @@ class Measurement:
     def __repr__(self):
         return "baseline:{} air:{} sample:{}".format(self._baseline, self._air, self._sample)
 
-    def absorbance(self, factor_a_buffer_blank = Quadruple(0.0), device_settings = None):
+    def absorbance(self, a_buffer_blank = Quadruple(0.0), device_settings = None):
         """Calculate absorbance values for the measurement."""
-        aNNN = self.calculate_absorbance(self._air, self._sample) - factor_a_buffer_blank
+        aNNN = self.calculate_absorbance(self._air, self._sample) - a_buffer_blank
         if not device_settings is None:
             a280_real        = self._get_theoretical_dna_absorption(device_settings.center_wavelength_280)
             a280_theoretical = self._get_theoretical_dna_absorption(280.0)
 
-            a280_orig     = aNNN.value280
             aNNN.value280 = aNNN.value280 * a280_theoretical / a280_real
         return aNNN
                                                                     
@@ -127,14 +126,10 @@ class Measurement:
     def comment(self):
         """Return the measurement comment."""
         return self._comment
-
-    def factor_a_buffer_blank(self):
-        """Return the blank absorbance factor derived from air and sample."""
-        return self.calculate_absorbance(self._air, self._sample)
         
-    def factors(self):
+    def blank_correction(self):
         """Return the correction factors represented by this measurement."""
-        return Factors(self.factor_a_buffer_blank())
+        return BlankCorrection(self.calculate_absorbance(self._air, self._sample))
 
     @staticmethod
     def _get_theoretical_dna_absorption(wavelength):
@@ -564,8 +559,8 @@ class Measurement:
         # Fallback (should never happen)
         return None
         
-    def algorithm_v9(self, factor_a_buffer_blank, device_settings = None):
-        a_sample_minus_blank = self.absorbance(factor_a_buffer_blank = factor_a_buffer_blank, device_settings = device_settings)
+    def algorithm_v9(self, a_buffer_blank, device_settings = None):
+        a_sample_minus_blank = self.absorbance(a_buffer_blank = a_buffer_blank, device_settings = device_settings)
         ret                  = a_sample_minus_blank - Quadruple(a_sample_minus_blank.value340)
         return ret
 
@@ -587,32 +582,32 @@ class Measurement:
                        purity_ratio_260_280,
                        absorbance.value230, absorbance.value260, absorbance.value280, absorbance.value340)
          
-    def ds_dna(self, factor_a_buffer_blank, cuvettePathLength = DEFAULT_CUVETTE_PATH_LENGTH, device_settings = None):
-        return self.algorithm_v9(factor_a_buffer_blank, device_settings).value260 * 50 * 10 / cuvettePathLength # 50ng/ul * 10mm / 1.04mm
+    def ds_dna(self, a_buffer_blank, cuvettePathLength = DEFAULT_CUVETTE_PATH_LENGTH, device_settings = None):
+        return self.algorithm_v9(a_buffer_blank, device_settings).value260 * 50 * 10 / cuvettePathLength # 50ng/ul * 10mm / 1.04mm
 
-    def ss_dna(self, factor_a_buffer_blank, cuvettePathLength = DEFAULT_CUVETTE_PATH_LENGTH, device_settings = None):
-        return self.algorithm_v9(factor_a_buffer_blank, device_settings).value260 * 33 * 10 / cuvettePathLength # 33ng/ul * 10mm / 1.04mm
+    def ss_dna(self, a_buffer_blank, cuvettePathLength = DEFAULT_CUVETTE_PATH_LENGTH, device_settings = None):
+        return self.algorithm_v9(a_buffer_blank, device_settings).value260 * 33 * 10 / cuvettePathLength # 33ng/ul * 10mm / 1.04mm
 
-    def ss_rna(self, factor_a_buffer_blank, cuvettePathLength = DEFAULT_CUVETTE_PATH_LENGTH, device_settings = None):
-        return self.algorithm_v9(factor_a_buffer_blank, device_settings).value260 * 40 * 10 / cuvettePathLength # 40ng/ul * 10mm / 1.04mm
+    def ss_rna(self, a_buffer_blank, cuvettePathLength = DEFAULT_CUVETTE_PATH_LENGTH, device_settings = None):
+        return self.algorithm_v9(a_buffer_blank, device_settings).value260 * 40 * 10 / cuvettePathLength # 40ng/ul * 10mm / 1.04mm
          
-    def purity_ratio_260_280(self, factor_a_buffer_blank, device_settings = None):
-        aNNN = self.algorithm_v9(factor_a_buffer_blank, device_settings)
+    def purity_ratio_260_280(self, a_buffer_blank, device_settings = None):
+        aNNN = self.algorithm_v9(a_buffer_blank, device_settings)
         if aNNN.value280 == 0:
             return float('NaN')
         else:
             return aNNN.value260 / aNNN.value280
 
-    def purity_ratio_260_230(self, factor_a_buffer_blank, device_settings = None):
-        aNNN = self.algorithm_v9(factor_a_buffer_blank, device_settings)
+    def purity_ratio_260_230(self, a_buffer_blank, device_settings = None):
+        aNNN = self.algorithm_v9(a_buffer_blank, device_settings)
         if aNNN.value230 == 0:
             return float('NaN')
         else:
             return aNNN.value260 / aNNN.value230
          
-    def results(self, factors, device_settings = None):
-        absorbance = self.absorbance(factor_a_buffer_blank = factors.f_a_buffer_blank, device_settings = device_settings)
-        aNNN = self.algorithm_v9(factor_a_buffer_blank = factors.f_a_buffer_blank, device_settings = device_settings)
+    def results(self, blank_correction, device_settings = None):
+        absorbance = self.absorbance(a_buffer_blank = blank_correction._a_buffer_blank, device_settings = device_settings)
+        aNNN = self.algorithm_v9(a_buffer_blank = blank_correction._a_buffer_blank, device_settings = device_settings)
         return self._results_from_algorithm_v9(aNNN, absorbance)
 
     def to_json(self):

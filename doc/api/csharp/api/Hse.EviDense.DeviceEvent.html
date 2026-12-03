@@ -2,11 +2,11 @@
 <html>
   <head>
     <meta charset="utf-8">
-      <title>Class Kit | eviDense </title>
+      <title>Class DeviceEvent | eviDense </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Class Kit | eviDense ">
+      <meta name="title" content="Class DeviceEvent | eviDense ">
       
-      <meta name="description" content="Portable container for run factors.">
+      <meta name="description" content="Base type for an asynchronous event sent by the device.">
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -84,12 +84,12 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Hse.EviDense.Kit">
+        <article data-uid="Hse.EviDense.DeviceEvent">
 
 
 
-  <h1 id="Hse_EviDense_Kit" data-uid="Hse.EviDense.Kit" class="text-break">
-Class Kit  
+  <h1 id="Hse_EviDense_DeviceEvent" data-uid="Hse.EviDense.DeviceEvent" class="text-break">
+Class DeviceEvent  
   </h1>
 
   <div class="facts text-secondary">
@@ -97,12 +97,12 @@ Class Kit
   <dl><dt>Assembly</dt><dd>Hseagcom.EviDense.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Portable container for run factors.</p>
+  <div class="markdown summary"><p>Base type for an asynchronous event sent by the device.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class Kit</code></pre>
+    <pre><code class="lang-csharp hljs">public abstract class DeviceEvent</code></pre>
   </div>
 
 
@@ -112,11 +112,19 @@ Class Kit
     <dt>Inheritance</dt>
     <dd>
       <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
-      <div><span class="xref">Kit</span></div>
+      <div><span class="xref">DeviceEvent</span></div>
     </dd>
   </dl>
 
 
+  <dl class="typelist derived">
+    <dt>Derived</dt>
+    <dd>
+      <div><a class="xref" href="Hse.EviDense.AutoMeasurementEvent.html">AutoMeasurementEvent</a></div>
+      <div><a class="xref" href="Hse.EviDense.RawMeasurementEvent.html">RawMeasurementEvent</a></div>
+      <div><a class="xref" href="Hse.EviDense.UnknownDeviceEvent.html">UnknownDeviceEvent</a></div>
+    </dd>
+  </dl>
 
   <dl class="typelist inheritedMembers">
     <dt>Inherited Members</dt>
@@ -139,6 +147,9 @@ Class Kit
     <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
     </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
   </dd></dl>
 
 
@@ -150,26 +161,24 @@ Class Kit
 </h2>
 
 
-  <a id="Hse_EviDense_Kit__ctor_" data-uid="Hse.EviDense.Kit.#ctor*"></a>
+  <a id="Hse_EviDense_DeviceEvent__ctor_" data-uid="Hse.EviDense.DeviceEvent.#ctor*"></a>
 
-  <h3 id="Hse_EviDense_Kit__ctor_Hse_EviDense_Factors_System_String_" data-uid="Hse.EviDense.Kit.#ctor(Hse.EviDense.Factors,System.String)">
-  Kit(Factors, string?)
+  <h3 id="Hse_EviDense_DeviceEvent__ctor_System_String_" data-uid="Hse.EviDense.DeviceEvent.#ctor(System.String)">
+  DeviceEvent(string)
   
   </h3>
 
-  <div class="markdown level1 summary"><p>Portable container for run factors.</p>
+  <div class="markdown level1 summary"><p>Base type for an asynchronous event sent by the device.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Kit(Factors factors, string? comment = null)</code></pre>
+    <pre><code class="lang-csharp hljs">protected DeviceEvent(string raw)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
-    <dt><code>factors</code> <a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
-    <dd></dd>
-    <dt><code>comment</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dt><code>raw</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
     <dd></dd>
   </dl>
 
@@ -188,18 +197,19 @@ Class Kit
 </h2>
 
 
-  <a id="Hse_EviDense_Kit_Comment_" data-uid="Hse.EviDense.Kit.Comment*"></a>
+  <a id="Hse_EviDense_DeviceEvent_Raw_" data-uid="Hse.EviDense.DeviceEvent.Raw*"></a>
 
-  <h3 id="Hse_EviDense_Kit_Comment" data-uid="Hse.EviDense.Kit.Comment">
-  Comment
+  <h3 id="Hse_EviDense_DeviceEvent_Raw" data-uid="Hse.EviDense.DeviceEvent.Raw">
+  Raw
   
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Original protocol line including the leading colon.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public string? Comment { get; set; }</code></pre>
+    <pre><code class="lang-csharp hljs">public string Raw { get; }</code></pre>
   </div>
 
 
@@ -209,37 +219,6 @@ Class Kit
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Kit_Factors_" data-uid="Hse.EviDense.Kit.Factors*"></a>
-
-  <h3 id="Hse_EviDense_Kit_Factors" data-uid="Hse.EviDense.Kit.Factors">
-  Factors
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Factors Factors { get; set; }</code></pre>
-  </div>
-
-
-
-
-
-  <h4 class="section">Property Value</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
     <dd></dd>
   </dl>
 
@@ -254,199 +233,33 @@ Class Kit
 </h2>
 
 
-  <a id="Hse_EviDense_Kit_FromJson_" data-uid="Hse.EviDense.Kit.FromJson*"></a>
+  <a id="Hse_EviDense_DeviceEvent_FromProtocol_" data-uid="Hse.EviDense.DeviceEvent.FromProtocol*"></a>
 
-  <h3 id="Hse_EviDense_Kit_FromJson_System_Text_Json_Nodes_JsonNode_" data-uid="Hse.EviDense.Kit.FromJson(System.Text.Json.Nodes.JsonNode)">
-  FromJson(JsonNode?)
+  <h3 id="Hse_EviDense_DeviceEvent_FromProtocol_System_String_System_String___" data-uid="Hse.EviDense.DeviceEvent.FromProtocol(System.String,System.String[])">
+  FromProtocol(string, string[])
   
   </h3>
 
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Kit FromJson(JsonNode? node)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>node</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode">JsonNode</a></dt>
-    <dd></dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Hse.EviDense.Kit.html">Kit</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Kit_FromRun_" data-uid="Hse.EviDense.Kit.FromRun*"></a>
-
-  <h3 id="Hse_EviDense_Kit_FromRun_System_String_System_String_" data-uid="Hse.EviDense.Kit.FromRun(System.String,System.String)">
-  FromRun(string, string?)
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Kit FromRun(string filename, string? comment = null)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>filename</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-    <dt><code>comment</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Hse.EviDense.Kit.html">Kit</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Kit_Load_" data-uid="Hse.EviDense.Kit.Load*"></a>
-
-  <h3 id="Hse_EviDense_Kit_Load_System_String_" data-uid="Hse.EviDense.Kit.Load(System.String)">
-  Load(string)
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Kit Load(string filename)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>filename</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Hse.EviDense.Kit.html">Kit</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Kit_Save_" data-uid="Hse.EviDense.Kit.Save*"></a>
-
-  <h3 id="Hse_EviDense_Kit_Save_System_String_" data-uid="Hse.EviDense.Kit.Save(System.String)">
-  Save(string)
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public void Save(string filename)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>filename</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Kit_ToJson_" data-uid="Hse.EviDense.Kit.ToJson*"></a>
-
-  <h3 id="Hse_EviDense_Kit_ToJson" data-uid="Hse.EviDense.Kit.ToJson">
-  ToJson()
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public JsonNode ToJson()</code></pre>
-  </div>
-
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode">JsonNode</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Kit_ToString_" data-uid="Hse.EviDense.Kit.ToString*"></a>
-
-  <h3 id="Hse_EviDense_Kit_ToString" data-uid="Hse.EviDense.Kit.ToString">
-  ToString()
-  
-  </h3>
-
-  <div class="markdown level1 summary"><p>Returns a string that represents the current object.</p>
+  <div class="markdown level1 summary"><p>Creates the appropriate event type from a parsed protocol line.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public override string ToString()</code></pre>
+    <pre><code class="lang-csharp hljs">public static DeviceEvent FromProtocol(string raw, string[] parts)</code></pre>
   </div>
 
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>raw</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>parts</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>[]</dt>
+    <dd></dd>
+  </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd><p>A string that represents the current object.</p>
-</dd>
+    <dt><a class="xref" href="Hse.EviDense.DeviceEvent.html">DeviceEvent</a></dt>
+    <dd></dd>
   </dl>
 
 

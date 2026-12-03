@@ -25,21 +25,21 @@ The command line tool is suitable for:
 
 The currently documented command set includes:
 
+- `automeasure`
 - `baseline`
 - `command`
 - `data`
+- `empty`
+- `export`
 - `fwupdate`
 - `get`
 - `help`
-- `levelling`
 - `measure`
 - `run`
 - `save`
-- `export`
 - `selftest`
 - `set`
 - `version`
-- `empty`
 
 ## 3. Compilation with CMake
 
@@ -110,7 +110,16 @@ It prints:
 
 The C CLI workflow is used through the `run` command.
 
-`run init` also supports:
+Syntax:
+
+```text
+evidense-cli run [--working-dir=DIR] [--file=FILE] init NR_OF_BLANKS [INIT_OPTIONS]
+evidense-cli run [--working-dir=DIR] [--file=FILE] measure [COMMENT]
+evidense-cli run [--working-dir=DIR] [--file=FILE] checkempty
+evidense-cli run [--working-dir=DIR] [--file=FILE] export
+```
+
+`run init` creates the run-state file and the measurement JSON file. Its optional correction flags are:
 
 - `--no_purity_ratio_260_280_correction`
   Disables writing the device-specific 280 nm center wavelength into the run data file.
@@ -118,22 +127,9 @@ The C CLI workflow is used through the `run` command.
 - `--purity_ratio_260_280_correction`
   Explicitly enables wavelength-based 260/280 correction.
 
-Typical sequence:
+The correction is enabled by default. Supplying both correction flags is an error.
 
-1. `evidense-cli run init 2`
-2. `evidense-cli run measure`
-3. `evidense-cli run measure`
-4. `evidense-cli run measure "blank 1"`
-5. `evidense-cli run measure`
-6. `evidense-cli run measure`
-7. `evidense-cli run measure "blank 2"`
-8. `evidense-cli run measure`
-9. `evidense-cli run measure`
-10. `evidense-cli run measure "sample 1"`
-11. `evidense-cli run measure`
-12. `evidense-cli run measure`
-13. `evidense-cli run measure "sample 2"`
-14. `evidense-cli run export`
+`run measure` advances the manual state machine from baseline to air to sample. The optional comment is stored with the completed sample measurement. It is an advanced alternative; use [`automeasure`](#510-automeasure) for the standard workflow. `run checkempty` returns exit code `0` when the cuvette guide is empty; otherwise it returns a non-zero exit code. `run export` exports the active run JSON as a semicolon-delimited CSV file with the same basename.
 
 ### 5.5 `baseline`
 
@@ -152,13 +148,11 @@ Behavior:
 
 ```text
 evidense-cli measure
-evidense-cli measure LAST
 ```
 
 Behavior:
 
 - starts a measurement and prints the values
-- with `LAST`, retrieves a previous measurement from device history
 
 The printed values are:
 
@@ -170,7 +164,7 @@ The printed values are:
 ### 5.7 `save`
 
 ```text
-evidense-cli save [OPTIONS] [FILE] [COMMENT]
+evidense-cli save [OPTIONS] FILE [COMMENT]
 ```
 
 This stores levelling data and the last measurements in a JSON file.
@@ -182,10 +176,12 @@ Relevant options:
 - `--mode-raw`
 - `--mode-measurement`
 
+`--append` and `--mode-measurement` are the defaults. In measurement mode, the device's retained baseline, air, and sample measurements are saved as one measurement when available.
+
 ### 5.8 `export`
 
 ```text
-evidense-cli export [OPTIONS] [JSON FILE] [CSV FILE]
+evidense-cli export [OPTIONS] JSON_FILE CSV_FILE
 ```
 
 This exports JSON data to CSV.
@@ -207,13 +203,47 @@ Subcommands documented in the current help:
 
 `data calculate` adds calculated concentration values to the JSON file.
 
+### 5.10 `automeasure`
+
+`automeasure` controls automatic measurements for a run that was initialized with `run init`. It is the standard measurement workflow.
+
+```text
+evidense-cli automeasure [OPTIONS] baseline
+evidense-cli automeasure [OPTIONS] start
+evidense-cli automeasure [OPTIONS] stop
+evidense-cli automeasure [OPTIONS] status
+evidense-cli automeasure [OPTIONS] wait
+evidense-cli automeasure [OPTIONS] result
+```
+
+Relevant options:
+
+- `--working-dir DIR` or `--working-dir=DIR`: directory containing the run-state file
+- `--timeout-ms MS` or `--timeout-ms=MS`: maximum wait time, default `60000` ms
+
+For every blank and sample, confirm that the cuvette guide is empty, run `baseline` and `start`, and then let the liquid handler insert the empty cuvette, dispense the liquid, wait for the configured settling delay, and remove the cuvette. Run `result` only after `wait` reports `success`.
+
+Typical sequence for one blank or sample:
+
+1. `evidense-cli run init 2` (once, before the first cycle)
+2. `evidense-cli run checkempty`
+3. `evidense-cli automeasure baseline`
+4. `evidense-cli automeasure start`
+5. Perform the physical liquid transfer and cuvette motion.
+6. `evidense-cli automeasure wait`
+7. After a `success` result, `evidense-cli automeasure result`
+
+`baseline`, `start`, `stop`, `status`, and `wait` print a JSON status object. `wait` exits successfully only when the terminal result is `success`. `result` reads the three retained device measurements, appends the completed measurement to the active run, recalculates results, and prints the calculated results as JSON.
+
 ## 6. Output Formats
 
 The C CLI uses:
 
-- plain text output for measurement and status commands
+- plain text output for ordinary measurement and status commands
 - JSON files for persisted measurement data
 - CSV files for exported measurement data
+
+`automeasure` status operations use JSON output. The `baseline` and `measure` commands print eight integer values in this order: sample and reference values for 230, 260, 280, and 340 nm.
 
 The `save` command produces JSON output files.
 The `export` command produces CSV output files.
@@ -246,34 +276,20 @@ Query a device value:
 evidense-cli get 0
 ```
 
-Perform a manual measurement sequence:
+Perform the standard AutoMeasure sequence:
 
 ```text
 evidense-cli run init 2
-# The liquid handler aspirates at least 10 uL from the current blank or sample well.
-# The liquid handler picks up a cuvette with the tip and moves above the cuvette guide.
-# Start the baseline measurement for blank 1.
-evidense-cli run measure
-# Move the cuvette into the cuvette guide and start the air measurement for blank 1.
-evidense-cli run measure
-# Dispense the liquid into the cuvette and start the sample measurement for blank 1.
-evidense-cli run measure "blank 1"
-# Aspirate the liquid back into the tip, leave the cuvette guide, and discard tip plus cuvette.
+# Repeat this cycle for blank 1, blank 2, sample 1, and sample 2.
+evidense-cli run checkempty
+evidense-cli automeasure baseline
+evidense-cli automeasure start
+# The liquid handler aspirates the liquid, picks up and inserts an empty
+# cuvette, dispenses the liquid, waits for settling, and removes the cuvette.
+evidense-cli automeasure wait
+evidense-cli automeasure result
 
-# Repeat the same sequence for blank 2.
-evidense-cli run measure
-evidense-cli run measure
-evidense-cli run measure "blank 2"
-
-# Repeat the same sequence for sample 1.
-evidense-cli run measure
-evidense-cli run measure
-evidense-cli run measure "sample 1"
-
-# Repeat the same sequence for sample 2.
-evidense-cli run measure
-evidense-cli run measure
-evidense-cli run measure "sample 2"
+# Repeat the preceding five commands for blank 2, sample 1, and sample 2.
 
 evidense-cli run export
 ```

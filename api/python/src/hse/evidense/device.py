@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: © 2025 HSE AG, <opensource@hseag.com>
 
+import queue
 import shlex
 import socket
+import threading
 import time
 
 import serial
@@ -10,6 +12,8 @@ import serial.tools.list_ports
 
 from .channel import Channel
 from .constants import (
+    AutoMeasurementResult,
+    AutoMeasurementProgress,
     DictKeys,
     Error,
     Index,
@@ -115,6 +119,95 @@ class SelfttestResult:
         ret[DictKeys.SELFTEST_RESULT] = self.result
         return ret
 
+
+class DeviceEvent:
+    """Base class for asynchronous events received from an eviDense device."""
+
+    def __init__(self, raw):
+        self.raw = raw
+
+    @classmethod
+    def from_protocol(cls, raw, parts):
+        if len(parts) == 6 and parts[1:2] == ["A"]:
+            try:
+                return RawMeasurementEvent(raw, *map(int, parts[2:]))
+            except ValueError:
+                pass
+        elif len(parts) == 4 and parts[1:2] == ["U"]:
+            try:
+                return AutoMeasurementEvent(
+                    raw,
+                    AutoMeasurementProgress(int(parts[2])),
+                    AutoMeasurementResult(int(parts[3])),
+                )
+            except ValueError:
+                pass
+        return UnknownDeviceEvent(raw, parts[1] if len(parts) > 1 else None, parts[2:])
+
+    def __repr__(self):
+        return "DeviceEvent(raw={!r})".format(self.raw)
+
+
+class RawMeasurementEvent(DeviceEvent):
+    """Raw voltage and LED-current data from a ``* A`` event."""
+
+    def __init__(self, raw, voltage_sample, voltage_reference, voltage_ref, current_led):
+        super().__init__(raw)
+        self.voltage_sample = voltage_sample
+        self.voltage_reference = voltage_reference
+        self.voltage_ref = voltage_ref
+        self.current_led = current_led
+
+    def __repr__(self):
+        return (
+            "RawMeasurementEvent(voltage_sample={!r}, voltage_reference={!r}, "
+            "voltage_ref={!r}, current_led={!r})"
+        ).format(
+            self.voltage_sample,
+            self.voltage_reference,
+            self.voltage_ref,
+            self.current_led,
+        )
+
+
+class AutoMeasurementEvent(DeviceEvent):
+    """Progress update of the automatic measurement from a ``* U`` event."""
+
+    def __init__(self, raw, progress, result):
+        super().__init__(raw)
+        self.progress = progress
+        self.result = result
+
+    def __repr__(self):
+        return "AutoMeasurementEvent(progress={!r}, result={!r})".format(
+            self.progress,
+            self.result,
+        )
+
+
+class UnknownDeviceEvent(DeviceEvent):
+    """An event type not yet modelled by the Python API."""
+
+    def __init__(self, raw, event_type, values):
+        super().__init__(raw)
+        self.type = event_type
+        self.values = tuple(values)
+
+    def __repr__(self):
+        return "UnknownDeviceEvent(type={!r}, values={!r})".format(self.type, self.values)
+
+
+class AutoMeasurementStatus:
+    """Current progress marker and result of the automatic measurement."""
+
+    def __init__(self, progress, result):
+        self.progress = AutoMeasurementProgress(progress)
+        self.result = AutoMeasurementResult(result)
+
+    def __repr__(self):
+        return "AutoMeasurementStatus(progress={!r}, result={!r})".format(self.progress, self.result)
+
+
 class Device:
     """Low-level interface to an eviDense UV Photometer."""
 
@@ -128,6 +221,12 @@ class Device:
         self.serial = None
         self._simulation_socket = None
         self._simulation_rx_buffer = bytearray()
+        self._command_lock = threading.Lock()
+        self._event_queue = queue.Queue()
+        self._response_queue = queue.Queue()
+        self._reader_stop = threading.Event()
+        self._reader_thread = None
+        self._command_timeout = 30
         if device == "SIMULATION":
             self.is_simulation = True
             self.device = "SOCKET"
@@ -137,20 +236,36 @@ class Device:
             if self.device is None:
                 raise Exception("eviDense Module not found!")
             
-            self.serial = serial.Serial(self.device, 115200, timeout=30)
+            self.serial = serial.Serial(self.device, 115200, timeout=1)
             self.serial.reset_input_buffer()
+            self._start_reader()
 
     def close(self):
         """Close the underlying device connection, if open."""
+        self._reader_stop.set()
         if self.is_simulation:
             if self._simulation_socket is not None:
                 try:
+                    # Closing a socket from another thread does not reliably
+                    # unblock recv() on every platform. Shutdown does, so the
+                    # reader can finish before _join_reader() waits for it.
+                    try:
+                        self._simulation_socket.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
                     self._simulation_socket.close()
                 finally:
                     self._simulation_socket = None
             self._simulation_rx_buffer = bytearray()
-            return
-        if self.serial is not None:
+        elif self.serial is not None:
+            # Do not close a Windows COM handle while the reader thread is in
+            # readline(); cancel the pending read and wait for that thread.
+            try:
+                self.serial.cancel_read()
+            except (AttributeError, serial.SerialException):
+                pass
+        self._join_reader()
+        if not self.is_simulation and self.serial is not None:
             try:
                 self.serial.close()
             finally:
@@ -194,19 +309,34 @@ class Device:
             return "?"
 
     def command(self, tx):
-        if self.is_simulation:
-            return self.command_socket(tx)
-        else:
-            return self.command_serial(tx)
+        with self._command_lock:
+            try:
+                if self.is_simulation:
+                    self._ensure_simulation_connection()
+                    self._simulation_socket.sendall((":" + tx + "\n").encode())
+                else:
+                    if self.serial is None:
+                        raise Exception("Device connection is closed!")
+                    self.serial.write((":" + tx + "\n").encode())
+                response = self._wait_for_response()
+            except BaseException:
+                self.close()
+                raise
+            if response[0] == "E":
+                raise Exception("Response of TX:{} has an error: ({}) {}!".format(
+                    tx, response, self.error2text(int(response[1]))
+                ))
+            return response
 
     def _ensure_simulation_connection(self):
         if self._simulation_socket is not None:
             return
 
         self._simulation_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self._simulation_socket.settimeout(30)
+        self._simulation_socket.settimeout(1)
         self._simulation_socket.connect(("localhost", 5000))
         self._simulation_rx_buffer = bytearray()
+        self._start_reader()
 
     def _simulation_readline(self):
         while True:
@@ -221,46 +351,97 @@ class Device:
                 return b""
             self._simulation_rx_buffer.extend(chunk)
 
-    def command_socket(self, tx):
-        self._ensure_simulation_connection()
-        self._simulation_socket.sendall((":" + tx + "\n").encode())
+    def _start_reader(self):
+        if self._reader_thread is not None and self._reader_thread.is_alive():
+            return
+        self._reader_stop.clear()
+        self._reader_thread = threading.Thread(
+            target=self._reader_loop,
+            name="eviDense reader",
+            daemon=True,
+        )
+        self._reader_thread.start()
+
+    def _join_reader(self):
+        if self._reader_thread is None:
+            return
+        if self._reader_thread is not threading.current_thread():
+            self._reader_thread.join(timeout=2)
+        self._reader_thread = None
+
+    def _clear_responses(self):
+        """Discard responses collected before a connection restart."""
         while True:
-            rx = self._simulation_readline()
+            try:
+                self._response_queue.get_nowait()
+            except queue.Empty:
+                return
+
+    def _reader_loop(self):
+        while not self._reader_stop.is_set():
+            try:
+                rx = self._simulation_readline() if self.is_simulation else self.serial.readline()
+            except socket.timeout:
+                continue
+            except (OSError, serial.SerialException) as error:
+                if not self._reader_stop.is_set():
+                    self._response_queue.put(error)
+                return
+
             if not rx:
-                self.close()
-                raise Exception("No response within time!")
-            if rx[0] != (b":")[0]:
-                self.close()
-                raise Exception(("Response did not start with ':' {}!").format(rx))
-            ba = bytearray(rx)
-            if rx[1] == (b"#")[0]:
-                print("DEBUG", rx)
+                if self.is_simulation:
+                    if not self._reader_stop.is_set():
+                        self._response_queue.put(Exception("Device connection was closed!"))
+                    return
+                continue
+            if rx[0] != ord(":"):
+                self._response_queue.put(Exception("Response did not start with ':' {}!".format(rx)))
+                continue
+
+            try:
+                parts = shlex.split(rx[1:].decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as error:
+                self._response_queue.put(error)
+                continue
+            if not parts:
+                self._response_queue.put(Exception("Empty response received!"))
+            elif parts[0] == "*":
+                self._event_queue.put(DeviceEvent.from_protocol(
+                    rx.decode("utf-8", errors="replace").rstrip(), parts
+                ))
             else:
-                del ba[0]
-                parts = shlex.split(ba.decode("utf-8"))
-                if parts[0] == "E":
-                    raise Exception("Response of TX:{} has an error: ({}) {}!".format(tx, rx, self.error2text(int(parts[1]))))
-                break
-        return parts
+                self._response_queue.put(parts)
+
+    def _wait_for_response(self):
+        try:
+            response = self._response_queue.get(timeout=self._command_timeout)
+        except queue.Empty:
+            raise Exception("No response within time!")
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    def next_event(self, timeout=None):
+        """Return the next asynchronous event, or ``None`` after ``timeout`` seconds."""
+        try:
+            return self._event_queue.get(timeout=timeout)
+        except queue.Empty:
+            return None
+
+    def poll_events(self):
+        """Return all asynchronous events received since the last poll."""
+        events = []
+        while True:
+            try:
+                events.append(self._event_queue.get_nowait())
+            except queue.Empty:
+                return events
+
+    def command_socket(self, tx):
+        return self.command(tx)
 
     def command_serial(self, tx):
-        self.serial.write((":" + tx + "\n").encode())
-        while True:
-            rx = self.serial.readline()
-            if rx == '':
-      	        raise Exception("No response within time!")
-            if rx[0] != (b':')[0] :
-                raise Exception(("Response did not start with ':' {}!").format(rx))
-            ba = bytearray(rx)
-            if rx[1] == (b'#')[0]:
-                print("DEBUG", rx)
-            else:
-                del ba[0]
-                parts = shlex.split(ba.decode("utf-8"))
-                if parts[0] == "E":
-                    raise Exception("Response of TX:{} has an error: ({}) {}!".format(tx, rx, self.error2text(int(parts[1]))))
-                break
-        return parts
+        return self.command(tx)
 
     def get(self, index):
         response = self.command(("V {}").format(index))
@@ -363,6 +544,55 @@ class Device:
         channel280 = Channel(int(response[5]), int(response[6]))
         channel340 = Channel(int(response[7]), int(response[8]))
         return SingleMeasurement(channel230, channel260, channel280, channel340)
+    
+    def last_measurements(self):
+        """Retrieve the last acquired measurements."""
+        measurements = []
+        i = 0
+        while True:
+            try:
+                measurement = self.measure(i)
+                measurements.append(measurement)
+                i += 1
+            except Exception:
+                break
+        return measurements
+
+    def auto_measure_start(self, wait_before_measurement_ms=None, auto_off_timeout_ms=None, events_enabled=True):
+        """Start automatic measurement, optionally suppressing asynchronous progress events."""
+
+        if not isinstance(events_enabled, bool):
+            raise ValueError("events_enabled must be a boolean")
+        if (wait_before_measurement_ms is None) != (auto_off_timeout_ms is None):
+            raise ValueError("Both wait_before_measurement_ms and auto_off_timeout_ms must be provided or both must be None.")
+
+        if wait_before_measurement_ms is None:
+            wait_before_measurement_ms = 2000
+            auto_off_timeout_ms = 60000
+        command = "U 1 {} {} {}".format(
+            wait_before_measurement_ms,
+            auto_off_timeout_ms,
+            int(events_enabled),
+        )
+        response = self.command(command)
+        if len(response) != 3 or response[0] != "U":
+            raise Exception("Unexpected response of TX:{}: {}".format(command, response))
+        return AutoMeasurementStatus(int(response[1]), int(response[2]))
+
+    def auto_measure_stop(self):
+        """Stop the automatic measurement."""
+        command = "U 0"
+        response = self.command(command)
+        if len(response) != 3 or response[0] != "U":
+            raise Exception("Unexpected response of TX:{}: {}".format(command, response))
+        return AutoMeasurementStatus(int(response[1]), int(response[2]))
+
+    def auto_measure_status(self):
+        command = "U"
+        response = self.command(command)
+        if len(response) != 3 or response[0] != "U":
+            raise Exception("Unexpected response of TX:{}: {}".format(command, response))
+        return AutoMeasurementStatus(int(response[1]), int(response[2]))
             
     def verify(self):
         response = self.command("T")
@@ -383,13 +613,20 @@ class Device:
                 raise Exception("Firmware update failed. Image not valid!")
                 
             self.reboot()
+
+            # Reboot intentionally drops USB serial. Stop the reader before the
+            # device reset can turn into a response for the next connection.
+            self._reader_stop.set()
             
             time.sleep(30.0)
             
             #After a reboot we have to re-open the serial device
+            self._join_reader()
             self.serial.close()
-            self.serial = serial.Serial(self.device, 115200, timeout=30)
+            self._clear_responses()
+            self.serial = serial.Serial(self.device, 115200, timeout=1)
             self.serial.reset_input_buffer()
+            self._start_reader()
 
             if self.verify():
                 raise Exception("Firmware update failed. Image still valid!")

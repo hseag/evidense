@@ -280,6 +280,78 @@ This is calculated in the same way as the concentration and purity ratio, except
 
 
 
+  <a id="Hse_EviDense_Measurement_BlankCorrection_" data-uid="Hse.EviDense.Measurement.BlankCorrection*"></a>
+
+  <h3 id="Hse_EviDense_Measurement_BlankCorrection" data-uid="Hse.EviDense.Measurement.BlankCorrection">
+  BlankCorrection()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Computes blank correction for the measurement. To get valid correction, the sample must not contain DNA or RNA (i.e. buffer only).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public BlankCorrection BlankCorrection()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.BlankCorrection.html">BlankCorrection</a></dt>
+    <dd><p>A <a class="xref" href="Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_BlankCorrection">BlankCorrection()</a> object containing the computed blank correction.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Measurement_BlankCorrectionFromJson_" data-uid="Hse.EviDense.Measurement.BlankCorrectionFromJson*"></a>
+
+  <h3 id="Hse_EviDense_Measurement_BlankCorrectionFromJson_System_Text_Json_Nodes_JsonNode_" data-uid="Hse.EviDense.Measurement.BlankCorrectionFromJson(System.Text.Json.Nodes.JsonNode)">
+  BlankCorrectionFromJson(JsonNode?)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates blank correction from a JSON representation.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static BlankCorrection BlankCorrectionFromJson(JsonNode? node)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>node</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode">JsonNode</a></dt>
+    <dd><p>JSON node containing blank-correction values.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.BlankCorrection.html">BlankCorrection</a></dt>
+    <dd><p>A populated blank-correction object.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
   <a id="Hse_EviDense_Measurement_CalculateAbsorbance_" data-uid="Hse.EviDense.Measurement.CalculateAbsorbance*"></a>
 
   <h3 id="Hse_EviDense_Measurement_CalculateAbsorbance_Hse_EviDense_SingleMeasurement_Hse_EviDense_SingleMeasurement_Hse_EviDense_Quadruple_" data-uid="Hse.EviDense.Measurement.CalculateAbsorbance(Hse.EviDense.SingleMeasurement,Hse.EviDense.SingleMeasurement,Hse.EviDense.Quadruple)">
@@ -358,78 +430,6 @@ This is calculated in the same way as the concentration and purity ratio, except
 
 
 
-  <a id="Hse_EviDense_Measurement_Factors_" data-uid="Hse.EviDense.Measurement.Factors*"></a>
-
-  <h3 id="Hse_EviDense_Measurement_Factors" data-uid="Hse.EviDense.Measurement.Factors">
-  Factors()
-  
-  </h3>
-
-  <div class="markdown level1 summary"><p>Computes the correction factors for the measurement. To get valid factors, the sample must not contain DNA or RNA (i.e. buffer only),</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Factors Factors()</code></pre>
-  </div>
-
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
-    <dd><p>A <a class="xref" href="Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Factors">Factors()</a> object containing computed correction factors.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Measurement_FactorsFromJson_" data-uid="Hse.EviDense.Measurement.FactorsFromJson*"></a>
-
-  <h3 id="Hse_EviDense_Measurement_FactorsFromJson_System_Text_Json_Nodes_JsonNode_" data-uid="Hse.EviDense.Measurement.FactorsFromJson(System.Text.Json.Nodes.JsonNode)">
-  FactorsFromJson(JsonNode?)
-  
-  </h3>
-
-  <div class="markdown level1 summary"><p>Creates factors from a JSON representation.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Factors FactorsFromJson(JsonNode? node)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>node</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode">JsonNode</a></dt>
-    <dd><p>JSON node containing factor values.</p>
-</dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
-    <dd><p>A populated factors object.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
   <a id="Hse_EviDense_Measurement_FromJson_" data-uid="Hse.EviDense.Measurement.FromJson*"></a>
 
   <h3 id="Hse_EviDense_Measurement_FromJson_System_Text_Json_Nodes_JsonNode_" data-uid="Hse.EviDense.Measurement.FromJson(System.Text.Json.Nodes.JsonNode)">
@@ -480,23 +480,23 @@ This is calculated in the same way as the concentration and purity ratio, except
 
   <a id="Hse_EviDense_Measurement_Results_" data-uid="Hse.EviDense.Measurement.Results*"></a>
 
-  <h3 id="Hse_EviDense_Measurement_Results_Hse_EviDense_Factors_System_Double_Hse_EviDense_DeviceSettings_" data-uid="Hse.EviDense.Measurement.Results(Hse.EviDense.Factors,System.Double,Hse.EviDense.DeviceSettings)">
-  Results(Factors, double, DeviceSettings?)
+  <h3 id="Hse_EviDense_Measurement_Results_Hse_EviDense_BlankCorrection_System_Double_Hse_EviDense_DeviceSettings_" data-uid="Hse.EviDense.Measurement.Results(Hse.EviDense.BlankCorrection,System.Double,Hse.EviDense.DeviceSettings)">
+  Results(BlankCorrection, double, DeviceSettings?)
   
   </h3>
 
-  <div class="markdown level1 summary"><p>Computes the final results using given correction factors.</p>
+  <div class="markdown level1 summary"><p>Computes the final results using the supplied blank correction.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Results Results(Factors factors, double cuvettePathLength = 1.04, DeviceSettings? deviceSettings = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public Results Results(BlankCorrection blankCorrection, double cuvettePathLength = 1.04, DeviceSettings? deviceSettings = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
-    <dt><code>factors</code> <a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
-    <dd><p>The correction factors.</p>
+    <dt><code>blankCorrection</code> <a class="xref" href="Hse.EviDense.BlankCorrection.html">BlankCorrection</a></dt>
+    <dd><p>The blank correction.</p>
 </dd>
     <dt><code>cuvettePathLength</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></dt>
     <dd><p>The cuvette path length.</p>
@@ -509,7 +509,7 @@ This is calculated in the same way as the concentration and purity ratio, except
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Hse.EviDense.Results.html">Results</a></dt>
-    <dd><p>A <a class="xref" href="Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Results_Hse_EviDense_Factors_System_Double_Hse_EviDense_DeviceSettings_">Results(Factors, double, DeviceSettings?)</a> object containing calculated values.</p>
+    <dd><p>A <a class="xref" href="Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Results_Hse_EviDense_BlankCorrection_System_Double_Hse_EviDense_DeviceSettings_">Results(BlankCorrection, double, DeviceSettings?)</a> object containing calculated values.</p>
 </dd>
   </dl>
 

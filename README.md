@@ -35,14 +35,14 @@ A typical workflow with a liquid handler is:
 
 1. Prepare a microtiter plate that contains at least one blank and the sample wells.
 2. The blank is the buffer without DNA.
-3. The liquid handler picks up a tip and aspirates at least 10 uL of blank or sample liquid.
-4. The liquid handler picks up a cuvette with the tip and moves above the cuvette guide.
-5. The liquid handler checks that the cuvette guide is empty.
-6. The liquid handler starts the first measurement, which is the baseline measurement.
-7. The liquid handler moves the cuvette into the cuvette guide and starts the second measurement, which is the air measurement.
-8. The liquid handler dispenses 10 uL into the cuvette and starts the third measurement, which is the sample measurement.
-9. The liquid handler aspirates the liquid back into the tip.
-10. The liquid handler moves out of the cuvette guide and discards the tip together with the cuvette.
+3. The liquid handler checks that the cuvette guide is empty, acquires the host-side AutoMeasure baseline, and starts AutoMeasure.
+4. The liquid handler picks up a tip, aspirates at least 10 uL of blank or sample liquid, and picks up a cuvette with the tip.
+5. The liquid handler moves the cuvette into the empty cuvette guide. The photometer detects the cuvette and records the air measurement automatically.
+6. The liquid handler dispenses 10 uL into the cuvette and keeps it in the guide for at least the configured settling delay. The photometer records the sample measurement automatically.
+7. The liquid handler removes the cuvette from the guide and discards the tip together with the cuvette.
+8. The host waits for AutoMeasure to report `off` with result `success` and only then imports the retained measurements and persists the result.
+
+Repeat the AutoMeasure sequence for every blank and sample. A terminal result other than `success` must be handled as a failed measurement and must not be imported as a completed result.
 
 See a video of a simple workflow on an Opentrons OT-2 Robot:
 [![Simple workflow](doc/images/evidense-workflow.png)](https://hseag.github.io/evidense/pre-release/doc/images/evidense-workflow.mp4)

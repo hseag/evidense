@@ -13,23 +13,23 @@ UV Python software with an Opentrons OT-2 liquid handler.
 2. Install the Python package with:
 
 ```bash
-python -m pip install https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.10.0-py3-none-any.whl --no-deps
+python -m pip install https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.12.0-py3-none-any.whl --no-deps
 ```
 
 If the OT-2 has no internet connection, download the Python wheel to your computer:
 
-[`hse_evidense-0.10.0-py3-none-any.whl`](https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.10.0-py3-none-any.whl){ download="hse_evidense-0.10.0-py3-none-any.whl" }
+[`hse_evidense-0.12.0-py3-none-any.whl`](https://hseag.github.io/evidense/pre-release/api/python/dist/hse_evidense-0.12.0-py3-none-any.whl){ download="hse_evidense-0.12.0-py3-none-any.whl" }
 
 and copy it to your OT-2:
 
 ```bash
-scp -O -i ot2_ssh_key hse_evidense-0.10.0-py3-none-any.whl root@YOUR_IP:
+scp -O -i ot2_ssh_key hse_evidense-0.12.0-py3-none-any.whl root@YOUR_IP:
 ```
 
 Then install it locally on the OT-2 with:
 
 ```bash
-python -m pip install hse_evidense-0.10.0-py3-none-any.whl --no-deps
+python -m pip install hse_evidense-0.12.0-py3-none-any.whl --no-deps
 ```
 
 After the installation, restart the OT-2.
@@ -42,8 +42,7 @@ After the installation, restart the OT-2.
 
 ### 2.3 Labware
 
-Download and install the custom eviDense labware definition in the Opentrons
-App before loading a protocol:
+Download and install the custom eviDense labware definition in the Opentrons App before loading a protocol:
 
 - [`hse_evidense_pilot_right_20ul_tip_v3.json`](https://hseag.github.io/evidense/pre-release/integration_kits/opentrons-ot2/labware/hse_evidense_pilot_right_20ul_tip_v3.json){ download="hse_evidense_pilot_right_20ul_tip_v3.json" }
 
@@ -59,5 +58,8 @@ internal protocols are not part of this user documentation.
 ## 3. Starting The Protocol
 
 Before running a protocol for the first time, perform the [Labware Position Check](https://docs.opentrons.com/ot-2/calibration/labware-offsets/) and simulate the selected protocol in the Opentrons App.
+
+For the device demo, select `cuvette_type` according to the installed labware. It
+defaults to Type 1; select Type 2 when using the Type 2 labware definition.
 
 For a real run, follow the selected protocol's user guide. After the run, review the OT-2 run log and the eviFluor Duo Fluorometer-exported results.

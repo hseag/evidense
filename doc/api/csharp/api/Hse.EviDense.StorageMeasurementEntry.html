@@ -338,26 +338,32 @@ Contains a measurement, an optional comment, results, and raw JSON data.</p>
 
   <a id="Hse_EviDense_StorageMeasurementEntry_ApplyResults_" data-uid="Hse.EviDense.StorageMeasurementEntry.ApplyResults*"></a>
 
-  <h3 id="Hse_EviDense_StorageMeasurementEntry_ApplyResults_Hse_EviDense_Factors_Hse_EviDense_DeviceSettings_" data-uid="Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.Factors,Hse.EviDense.DeviceSettings)">
-  ApplyResults(Factors, DeviceSettings?)
+  <h3 id="Hse_EviDense_StorageMeasurementEntry_ApplyResults_Hse_EviDense_BlankCorrection_Hse_EviDense_DeviceSettings_" data-uid="Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.BlankCorrection,Hse.EviDense.DeviceSettings)">
+  ApplyResults(BlankCorrection, DeviceSettings?)
   
   </h3>
 
-  <div class="markdown level1 summary"><p>Applies the calculated results based on given correction factors.
+  <div class="markdown level1 summary"><p>Applies calculated results based on the supplied blank correction.
 Updates the JSON node representation if available.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public void ApplyResults(Factors factors, DeviceSettings? deviceSettings = null)</code></pre>
+    <pre><code class="lang-csharp hljs">public Results ApplyResults(BlankCorrection blankCorrection, DeviceSettings? deviceSettings = null)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
-    <dt><code>factors</code> <a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
-    <dd><p>The correction factors to apply.</p>
+    <dt><code>blankCorrection</code> <a class="xref" href="Hse.EviDense.BlankCorrection.html">BlankCorrection</a></dt>
+    <dd><p>The blank correction to apply.</p>
 </dd>
     <dt><code>deviceSettings</code> <a class="xref" href="Hse.EviDense.DeviceSettings.html">DeviceSettings</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.Results.html">Results</a></dt>
     <dd></dd>
   </dl>
 
@@ -367,8 +373,7 @@ Updates the JSON node representation if available.</p>
 
 
 
-
-  <h4 class="section" id="Hse_EviDense_StorageMeasurementEntry_ApplyResults_Hse_EviDense_Factors_Hse_EviDense_DeviceSettings__remarks">Remarks</h4>
+  <h4 class="section" id="Hse_EviDense_StorageMeasurementEntry_ApplyResults_Hse_EviDense_BlankCorrection_Hse_EviDense_DeviceSettings__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>When the entry was loaded from JSON (<a class="xref" href="Hse.EviDense.StorageMeasurementEntry.html#Hse_EviDense_StorageMeasurementEntry_Node">Node</a> != <code>null</code>), the computed results are
 written back into that JSON node under <code>&quot;results&quot;</code>.</p>
 </div>

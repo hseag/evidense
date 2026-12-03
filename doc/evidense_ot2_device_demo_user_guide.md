@@ -9,9 +9,10 @@ It is an integration demonstration only. It does not prepare an assay or impleme
 - Opentrons OT-2 with a P20 single-channel pipette on the left mount
 - One full `opentrons_96_filtertiprack_20ul` rack
 - One `corning_96_wellplate_360ul_flat` sample plate with source liquids
-- The custom eviDense labware [`hse_evidense_pilot_right_20ul_tip_v3.json`](https://hseag.github.io/evidense/pre-release/integration_kits/opentrons-ot2/labware/hse_evidense_pilot_right_20ul_tip_v3.json){ download="hse_evidense_pilot_right_20ul_tip_v3.json" }
+- The custom eviDense labware
+  [`hse_evidense_pilot_right_20ul_tip_v3.json`](https://hseag.github.io/evidense/pre-release/integration_kits/opentrons-ot2/labware/hse_evidense_pilot_right_20ul_tip_v3.json){ download="hse_evidense_pilot_right_20ul_tip_v3.json" }
 - The eviDense UV device and its OT-2 runtime integration for a real run
-- One prepared eviDense cuvette for every configured measurement
+- One prepared eviEtte cuvette rack with `(1 + number_of_samples) * nr_of_replicates` cuvettes on eviDense UV slot I
 
 Simulate the protocol in the Opentrons App before a real run. Confirm the installed eviDense runtime, cuvette handling, and target-device setup.
 
@@ -19,14 +20,14 @@ Simulate the protocol in the Opentrons App before a real run. Confirm the instal
 
 | Parameter | Default | Allowed range | Description |
 | --- | ---: | ---: | --- |
-| `nr_of_std_low` | 1 | 1 to 4 | Number of blank measurements at the start of the source plate |
-| `number_of_samples` | 1 | 1 to 95 | Number of sample positions after the blanks |
+| `nr_of_replicates` | 1 | 1 to 8 | Number of measurements from each blank and sample source well |
+| `number_of_samples` | 1 | 1 to 95 | Number of sample source wells after the blank |
 | `mtp_start_well` | `A1` | `A1` to `H12` | First source well in Opentrons well order |
-| `pause_on_error` | `false` | `false` or `true` | Pause if eviDense reports an error or warning |
 
-The total number of blanks and samples must be at most 96. The selected range
-starting at `mtp_start_well` must fit on the sample plate. Source wells follow
-the Opentrons order A1 through H1, then A2 through H2, and so on.
+The total number of measurements, `(1 + number_of_samples) * nr_of_replicates`,
+must be at most 96. The selected source-well range starting at `mtp_start_well`
+must fit on the sample plate. Source wells follow the Opentrons order A1 through
+H1, then A2 through H2, and so on.
 
 ## Deck Layout
 
@@ -35,8 +36,8 @@ the Opentrons order A1 through H1, then A2 through H2, and so on.
 | Slot | Labware | Contents |
 | --- | --- | --- |
 | 4 | `hse_evidense_pilot_right_20ul_tip_v3` | eviDense cuvettes and measurement guide |
-| 5 | `corning_96_wellplate_360ul_flat` | Source plate: blanks and samples |
-| 6 | `opentrons_96_filtertiprack_20ul` | Fresh P20 filter tips; `nr_of_std_low + number_of_samples` tips (maximum 96) |
+| 5 | `opentrons_96_wellplate_200ul_pcr_full_skirt` | Source plate: one blank and the samples; required volume per source well: `5 uL + nr_of_replicates * 12 uL` |
+| 6 | `opentrons_96_filtertiprack_20ul` | Fresh P20 filter tips; `(1 + number_of_samples) * nr_of_replicates` tips (maximum 96) |
 
 All other usable deck slots are empty. Slot 4 is reserved for the eviDense labware.
 
@@ -44,15 +45,13 @@ All other usable deck slots are empty. Slot 4 is reserved for the eviDense labwa
 
 Starting at `mtp_start_well`, load consecutive source wells in this order:
 
-1. `nr_of_std_low` blank wells with buffer only.
+1. One blank well with buffer only.
 2. `number_of_samples` sample wells.
-
-For example, with `mtp_start_well = A1`, one blank, and one sample, load the blank in A1 and the sample in B1. Each measured position needs sufficient liquid for a 12 uL aspiration.
 
 ## Procedure
 
 1. Confirm that the P20 is installed on the left mount and that the deck layout matches this guide.
-2. Configure the blanks, samples, and pause-on-error setting.
+2. Configure the number of replicates, samples, and the MTP start well.
 3. Load the source liquids in consecutive wells from `mtp_start_well` on the sample plate in slot 5.
 4. Load a full P20 tip rack in slot 6.
 5. Load the custom eviDense labware and prepared cuvettes in slot 4.
@@ -62,7 +61,7 @@ For example, with `mtp_start_well = A1`, one blank, and one sample, load the bla
 
 ## Device-Control Sequence
 
-For each configured position, the protocol picks up a fresh tip, aspirates 12 uL from the source well, picks up a cuvette, performs baseline and air measurements, dispenses 10.5 uL for the sample measurement, aspirates the liquid from the cuvette, and drops the tip.
+Before the position loop, the protocol acquires one baseline. It then performs all blank replicates before measuring each sample source well for its configured number of replicates. For each measurement, it confirms that the cuvette holder is empty, picks up a fresh tip, aspirates 12 uL from the source well, picks up a cuvette, starts AutoMeasure, inserts the cuvette, dispenses 10.5 uL, waits three seconds, removes the cuvette, and confirms a successful terminal AutoMeasure result before storing the measurement and dropping the tip. The firmware performs the air and sample measurements.
 
 ## Implementation Details
 
@@ -87,7 +86,7 @@ The checks exclude hardware-dependent operations from simulation, including:
 
 - importing and creating the `evidense.Run` object;
 - checking whether the cuvette holder is empty;
-- starting baseline, air, and sample measurements; and
+- acquiring the initial baseline and running AutoMeasure; and
 - exporting result data as CSV.
 
 On the physical OT-2, these operations communicate with the eviDense UV device and write result files. During simulation, the protocol still validates the pipetting flow and robot movement without requiring a connected device.

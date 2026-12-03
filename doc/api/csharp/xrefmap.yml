@@ -126,6 +126,479 @@ references:
   commentId: F:Hse.EviDense.AmplifierFactors.F_1_1
   fullName: Hse.EviDense.AmplifierFactors.F_1_1
   nameWithType: AmplifierFactors.F_1_1
+- uid: Hse.EviDense.AutoMeasurementEvent
+  name: AutoMeasurementEvent
+  href: api/Hse.EviDense.AutoMeasurementEvent.html
+  commentId: T:Hse.EviDense.AutoMeasurementEvent
+  fullName: Hse.EviDense.AutoMeasurementEvent
+  nameWithType: AutoMeasurementEvent
+- uid: Hse.EviDense.AutoMeasurementEvent.#ctor(System.String,System.Int32,System.Int32)
+  name: AutoMeasurementEvent(string, int, int)
+  href: api/Hse.EviDense.AutoMeasurementEvent.html#Hse_EviDense_AutoMeasurementEvent__ctor_System_String_System_Int32_System_Int32_
+  commentId: M:Hse.EviDense.AutoMeasurementEvent.#ctor(System.String,System.Int32,System.Int32)
+  name.vb: New(String, Integer, Integer)
+  fullName: Hse.EviDense.AutoMeasurementEvent.AutoMeasurementEvent(string, int, int)
+  fullName.vb: Hse.EviDense.AutoMeasurementEvent.New(String, Integer, Integer)
+  nameWithType: AutoMeasurementEvent.AutoMeasurementEvent(string, int, int)
+  nameWithType.vb: AutoMeasurementEvent.New(String, Integer, Integer)
+- uid: Hse.EviDense.AutoMeasurementEvent.#ctor*
+  name: AutoMeasurementEvent
+  href: api/Hse.EviDense.AutoMeasurementEvent.html#Hse_EviDense_AutoMeasurementEvent__ctor_
+  commentId: Overload:Hse.EviDense.AutoMeasurementEvent.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Hse.EviDense.AutoMeasurementEvent.AutoMeasurementEvent
+  fullName.vb: Hse.EviDense.AutoMeasurementEvent.New
+  nameWithType: AutoMeasurementEvent.AutoMeasurementEvent
+  nameWithType.vb: AutoMeasurementEvent.New
+- uid: Hse.EviDense.AutoMeasurementEvent.Progress
+  name: Progress
+  href: api/Hse.EviDense.AutoMeasurementEvent.html#Hse_EviDense_AutoMeasurementEvent_Progress
+  commentId: P:Hse.EviDense.AutoMeasurementEvent.Progress
+  fullName: Hse.EviDense.AutoMeasurementEvent.Progress
+  nameWithType: AutoMeasurementEvent.Progress
+- uid: Hse.EviDense.AutoMeasurementEvent.Progress*
+  name: Progress
+  href: api/Hse.EviDense.AutoMeasurementEvent.html#Hse_EviDense_AutoMeasurementEvent_Progress_
+  commentId: Overload:Hse.EviDense.AutoMeasurementEvent.Progress
+  isSpec: "True"
+  fullName: Hse.EviDense.AutoMeasurementEvent.Progress
+  nameWithType: AutoMeasurementEvent.Progress
+- uid: Hse.EviDense.AutoMeasurementEvent.Result
+  name: Result
+  href: api/Hse.EviDense.AutoMeasurementEvent.html#Hse_EviDense_AutoMeasurementEvent_Result
+  commentId: P:Hse.EviDense.AutoMeasurementEvent.Result
+  fullName: Hse.EviDense.AutoMeasurementEvent.Result
+  nameWithType: AutoMeasurementEvent.Result
+- uid: Hse.EviDense.AutoMeasurementEvent.Result*
+  name: Result
+  href: api/Hse.EviDense.AutoMeasurementEvent.html#Hse_EviDense_AutoMeasurementEvent_Result_
+  commentId: Overload:Hse.EviDense.AutoMeasurementEvent.Result
+  isSpec: "True"
+  fullName: Hse.EviDense.AutoMeasurementEvent.Result
+  nameWithType: AutoMeasurementEvent.Result
+- uid: Hse.EviDense.AutoMeasurementProgress
+  name: AutoMeasurementProgress
+  href: api/Hse.EviDense.AutoMeasurementProgress.html
+  commentId: T:Hse.EviDense.AutoMeasurementProgress
+  fullName: Hse.EviDense.AutoMeasurementProgress
+  nameWithType: AutoMeasurementProgress
+- uid: Hse.EviDense.AutoMeasurementProgress.CUVETTE_INSERTION_DETECTED
+  name: CUVETTE_INSERTION_DETECTED
+  href: api/Hse.EviDense.AutoMeasurementProgress.html#Hse_EviDense_AutoMeasurementProgress_CUVETTE_INSERTION_DETECTED
+  commentId: F:Hse.EviDense.AutoMeasurementProgress.CUVETTE_INSERTION_DETECTED
+  fullName: Hse.EviDense.AutoMeasurementProgress.CUVETTE_INSERTION_DETECTED
+  nameWithType: AutoMeasurementProgress.CUVETTE_INSERTION_DETECTED
+- uid: Hse.EviDense.AutoMeasurementProgress.DONE_MEASURING
+  name: DONE_MEASURING
+  href: api/Hse.EviDense.AutoMeasurementProgress.html#Hse_EviDense_AutoMeasurementProgress_DONE_MEASURING
+  commentId: F:Hse.EviDense.AutoMeasurementProgress.DONE_MEASURING
+  fullName: Hse.EviDense.AutoMeasurementProgress.DONE_MEASURING
+  nameWithType: AutoMeasurementProgress.DONE_MEASURING
+- uid: Hse.EviDense.AutoMeasurementProgress.OFF
+  name: OFF
+  href: api/Hse.EviDense.AutoMeasurementProgress.html#Hse_EviDense_AutoMeasurementProgress_OFF
+  commentId: F:Hse.EviDense.AutoMeasurementProgress.OFF
+  fullName: Hse.EviDense.AutoMeasurementProgress.OFF
+  nameWithType: AutoMeasurementProgress.OFF
+- uid: Hse.EviDense.AutoMeasurementProgress.ON
+  name: ON
+  href: api/Hse.EviDense.AutoMeasurementProgress.html#Hse_EviDense_AutoMeasurementProgress_ON
+  commentId: F:Hse.EviDense.AutoMeasurementProgress.ON
+  fullName: Hse.EviDense.AutoMeasurementProgress.ON
+  nameWithType: AutoMeasurementProgress.ON
+- uid: Hse.EviDense.AutoMeasurementProgress.START_MEASURING
+  name: START_MEASURING
+  href: api/Hse.EviDense.AutoMeasurementProgress.html#Hse_EviDense_AutoMeasurementProgress_START_MEASURING
+  commentId: F:Hse.EviDense.AutoMeasurementProgress.START_MEASURING
+  fullName: Hse.EviDense.AutoMeasurementProgress.START_MEASURING
+  nameWithType: AutoMeasurementProgress.START_MEASURING
+- uid: Hse.EviDense.AutoMeasurementResult
+  name: AutoMeasurementResult
+  href: api/Hse.EviDense.AutoMeasurementResult.html
+  commentId: T:Hse.EviDense.AutoMeasurementResult
+  fullName: Hse.EviDense.AutoMeasurementResult
+  nameWithType: AutoMeasurementResult
+- uid: Hse.EviDense.AutoMeasurementResult.CUVETTE_GUIDE_IS_NOT_EMPTY
+  name: CUVETTE_GUIDE_IS_NOT_EMPTY
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_CUVETTE_GUIDE_IS_NOT_EMPTY
+  commentId: F:Hse.EviDense.AutoMeasurementResult.CUVETTE_GUIDE_IS_NOT_EMPTY
+  fullName: Hse.EviDense.AutoMeasurementResult.CUVETTE_GUIDE_IS_NOT_EMPTY
+  nameWithType: AutoMeasurementResult.CUVETTE_GUIDE_IS_NOT_EMPTY
+- uid: Hse.EviDense.AutoMeasurementResult.IN_PROGRESS
+  name: IN_PROGRESS
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_IN_PROGRESS
+  commentId: F:Hse.EviDense.AutoMeasurementResult.IN_PROGRESS
+  fullName: Hse.EviDense.AutoMeasurementResult.IN_PROGRESS
+  nameWithType: AutoMeasurementResult.IN_PROGRESS
+- uid: Hse.EviDense.AutoMeasurementResult.REMOVED_WHILE_WAITING
+  name: REMOVED_WHILE_WAITING
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_REMOVED_WHILE_WAITING
+  commentId: F:Hse.EviDense.AutoMeasurementResult.REMOVED_WHILE_WAITING
+  fullName: Hse.EviDense.AutoMeasurementResult.REMOVED_WHILE_WAITING
+  nameWithType: AutoMeasurementResult.REMOVED_WHILE_WAITING
+- uid: Hse.EviDense.AutoMeasurementResult.SIGNAL_LEVEL_MISMATCH
+  name: SIGNAL_LEVEL_MISMATCH
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_SIGNAL_LEVEL_MISMATCH
+  commentId: F:Hse.EviDense.AutoMeasurementResult.SIGNAL_LEVEL_MISMATCH
+  fullName: Hse.EviDense.AutoMeasurementResult.SIGNAL_LEVEL_MISMATCH
+  nameWithType: AutoMeasurementResult.SIGNAL_LEVEL_MISMATCH
+- uid: Hse.EviDense.AutoMeasurementResult.STOPPED
+  name: STOPPED
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_STOPPED
+  commentId: F:Hse.EviDense.AutoMeasurementResult.STOPPED
+  fullName: Hse.EviDense.AutoMeasurementResult.STOPPED
+  nameWithType: AutoMeasurementResult.STOPPED
+- uid: Hse.EviDense.AutoMeasurementResult.SUCCESS
+  name: SUCCESS
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_SUCCESS
+  commentId: F:Hse.EviDense.AutoMeasurementResult.SUCCESS
+  fullName: Hse.EviDense.AutoMeasurementResult.SUCCESS
+  nameWithType: AutoMeasurementResult.SUCCESS
+- uid: Hse.EviDense.AutoMeasurementResult.TIMEOUT_OVERALL
+  name: TIMEOUT_OVERALL
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_TIMEOUT_OVERALL
+  commentId: F:Hse.EviDense.AutoMeasurementResult.TIMEOUT_OVERALL
+  fullName: Hse.EviDense.AutoMeasurementResult.TIMEOUT_OVERALL
+  nameWithType: AutoMeasurementResult.TIMEOUT_OVERALL
+- uid: Hse.EviDense.AutoMeasurementResult.UNDEFINED
+  name: UNDEFINED
+  href: api/Hse.EviDense.AutoMeasurementResult.html#Hse_EviDense_AutoMeasurementResult_UNDEFINED
+  commentId: F:Hse.EviDense.AutoMeasurementResult.UNDEFINED
+  fullName: Hse.EviDense.AutoMeasurementResult.UNDEFINED
+  nameWithType: AutoMeasurementResult.UNDEFINED
+- uid: Hse.EviDense.AutoMeasurementStatus
+  name: AutoMeasurementStatus
+  href: api/Hse.EviDense.AutoMeasurementStatus.html
+  commentId: T:Hse.EviDense.AutoMeasurementStatus
+  fullName: Hse.EviDense.AutoMeasurementStatus
+  nameWithType: AutoMeasurementStatus
+- uid: Hse.EviDense.AutoMeasurementStatus.#ctor(System.Int32,System.Int32)
+  name: AutoMeasurementStatus(int, int)
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus__ctor_System_Int32_System_Int32_
+  commentId: M:Hse.EviDense.AutoMeasurementStatus.#ctor(System.Int32,System.Int32)
+  name.vb: New(Integer, Integer)
+  fullName: Hse.EviDense.AutoMeasurementStatus.AutoMeasurementStatus(int, int)
+  fullName.vb: Hse.EviDense.AutoMeasurementStatus.New(Integer, Integer)
+  nameWithType: AutoMeasurementStatus.AutoMeasurementStatus(int, int)
+  nameWithType.vb: AutoMeasurementStatus.New(Integer, Integer)
+- uid: Hse.EviDense.AutoMeasurementStatus.#ctor*
+  name: AutoMeasurementStatus
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus__ctor_
+  commentId: Overload:Hse.EviDense.AutoMeasurementStatus.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Hse.EviDense.AutoMeasurementStatus.AutoMeasurementStatus
+  fullName.vb: Hse.EviDense.AutoMeasurementStatus.New
+  nameWithType: AutoMeasurementStatus.AutoMeasurementStatus
+  nameWithType.vb: AutoMeasurementStatus.New
+- uid: Hse.EviDense.AutoMeasurementStatus.Progress
+  name: Progress
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus_Progress
+  commentId: P:Hse.EviDense.AutoMeasurementStatus.Progress
+  fullName: Hse.EviDense.AutoMeasurementStatus.Progress
+  nameWithType: AutoMeasurementStatus.Progress
+- uid: Hse.EviDense.AutoMeasurementStatus.Progress*
+  name: Progress
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus_Progress_
+  commentId: Overload:Hse.EviDense.AutoMeasurementStatus.Progress
+  isSpec: "True"
+  fullName: Hse.EviDense.AutoMeasurementStatus.Progress
+  nameWithType: AutoMeasurementStatus.Progress
+- uid: Hse.EviDense.AutoMeasurementStatus.Result
+  name: Result
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus_Result
+  commentId: P:Hse.EviDense.AutoMeasurementStatus.Result
+  fullName: Hse.EviDense.AutoMeasurementStatus.Result
+  nameWithType: AutoMeasurementStatus.Result
+- uid: Hse.EviDense.AutoMeasurementStatus.Result*
+  name: Result
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus_Result_
+  commentId: Overload:Hse.EviDense.AutoMeasurementStatus.Result
+  isSpec: "True"
+  fullName: Hse.EviDense.AutoMeasurementStatus.Result
+  nameWithType: AutoMeasurementStatus.Result
+- uid: Hse.EviDense.AutoMeasurementStatus.ToJson
+  name: ToJson()
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus_ToJson
+  commentId: M:Hse.EviDense.AutoMeasurementStatus.ToJson
+  fullName: Hse.EviDense.AutoMeasurementStatus.ToJson()
+  nameWithType: AutoMeasurementStatus.ToJson()
+- uid: Hse.EviDense.AutoMeasurementStatus.ToJson*
+  name: ToJson
+  href: api/Hse.EviDense.AutoMeasurementStatus.html#Hse_EviDense_AutoMeasurementStatus_ToJson_
+  commentId: Overload:Hse.EviDense.AutoMeasurementStatus.ToJson
+  isSpec: "True"
+  fullName: Hse.EviDense.AutoMeasurementStatus.ToJson
+  nameWithType: AutoMeasurementStatus.ToJson
+- uid: Hse.EviDense.BlankCorrection
+  name: BlankCorrection
+  href: api/Hse.EviDense.BlankCorrection.html
+  commentId: T:Hse.EviDense.BlankCorrection
+  fullName: Hse.EviDense.BlankCorrection
+  nameWithType: BlankCorrection
+- uid: Hse.EviDense.BlankCorrection.#ctor(Hse.EviDense.Quadruple)
+  name: BlankCorrection(Quadruple?)
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection__ctor_Hse_EviDense_Quadruple_
+  commentId: M:Hse.EviDense.BlankCorrection.#ctor(Hse.EviDense.Quadruple)
+  name.vb: New(Quadruple)
+  fullName: Hse.EviDense.BlankCorrection.BlankCorrection(Hse.EviDense.Quadruple?)
+  fullName.vb: Hse.EviDense.BlankCorrection.New(Hse.EviDense.Quadruple)
+  nameWithType: BlankCorrection.BlankCorrection(Quadruple?)
+  nameWithType.vb: BlankCorrection.New(Quadruple)
+- uid: Hse.EviDense.BlankCorrection.#ctor*
+  name: BlankCorrection
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection__ctor_
+  commentId: Overload:Hse.EviDense.BlankCorrection.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Hse.EviDense.BlankCorrection.BlankCorrection
+  fullName.vb: Hse.EviDense.BlankCorrection.New
+  nameWithType: BlankCorrection.BlankCorrection
+  nameWithType.vb: BlankCorrection.New
+- uid: Hse.EviDense.BlankCorrection.AbsorbanceBufferBlank
+  name: AbsorbanceBufferBlank
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_AbsorbanceBufferBlank
+  commentId: P:Hse.EviDense.BlankCorrection.AbsorbanceBufferBlank
+  fullName: Hse.EviDense.BlankCorrection.AbsorbanceBufferBlank
+  nameWithType: BlankCorrection.AbsorbanceBufferBlank
+- uid: Hse.EviDense.BlankCorrection.AbsorbanceBufferBlank*
+  name: AbsorbanceBufferBlank
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_AbsorbanceBufferBlank_
+  commentId: Overload:Hse.EviDense.BlankCorrection.AbsorbanceBufferBlank
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrection.AbsorbanceBufferBlank
+  nameWithType: BlankCorrection.AbsorbanceBufferBlank
+- uid: Hse.EviDense.BlankCorrection.FromJson(System.Text.Json.Nodes.JsonNode)
+  name: FromJson(JsonNode?)
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_FromJson_System_Text_Json_Nodes_JsonNode_
+  commentId: M:Hse.EviDense.BlankCorrection.FromJson(System.Text.Json.Nodes.JsonNode)
+  name.vb: FromJson(JsonNode)
+  fullName: Hse.EviDense.BlankCorrection.FromJson(System.Text.Json.Nodes.JsonNode?)
+  fullName.vb: Hse.EviDense.BlankCorrection.FromJson(System.Text.Json.Nodes.JsonNode)
+  nameWithType: BlankCorrection.FromJson(JsonNode?)
+  nameWithType.vb: BlankCorrection.FromJson(JsonNode)
+- uid: Hse.EviDense.BlankCorrection.FromJson*
+  name: FromJson
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_FromJson_
+  commentId: Overload:Hse.EviDense.BlankCorrection.FromJson
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrection.FromJson
+  nameWithType: BlankCorrection.FromJson
+- uid: Hse.EviDense.BlankCorrection.ToJson
+  name: ToJson()
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_ToJson
+  commentId: M:Hse.EviDense.BlankCorrection.ToJson
+  fullName: Hse.EviDense.BlankCorrection.ToJson()
+  nameWithType: BlankCorrection.ToJson()
+- uid: Hse.EviDense.BlankCorrection.ToJson*
+  name: ToJson
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_ToJson_
+  commentId: Overload:Hse.EviDense.BlankCorrection.ToJson
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrection.ToJson
+  nameWithType: BlankCorrection.ToJson
+- uid: Hse.EviDense.BlankCorrection.ToString
+  name: ToString()
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_ToString
+  commentId: M:Hse.EviDense.BlankCorrection.ToString
+  fullName: Hse.EviDense.BlankCorrection.ToString()
+  nameWithType: BlankCorrection.ToString()
+- uid: Hse.EviDense.BlankCorrection.ToString*
+  name: ToString
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_ToString_
+  commentId: Overload:Hse.EviDense.BlankCorrection.ToString
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrection.ToString
+  nameWithType: BlankCorrection.ToString
+- uid: Hse.EviDense.BlankCorrection.op_Addition(Hse.EviDense.BlankCorrection,Hse.EviDense.BlankCorrection)
+  name: operator +(BlankCorrection, BlankCorrection)
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_op_Addition_Hse_EviDense_BlankCorrection_Hse_EviDense_BlankCorrection_
+  commentId: M:Hse.EviDense.BlankCorrection.op_Addition(Hse.EviDense.BlankCorrection,Hse.EviDense.BlankCorrection)
+  name.vb: +(BlankCorrection, BlankCorrection)
+  fullName: Hse.EviDense.BlankCorrection.operator +(Hse.EviDense.BlankCorrection, Hse.EviDense.BlankCorrection)
+  fullName.vb: Hse.EviDense.BlankCorrection.+(Hse.EviDense.BlankCorrection, Hse.EviDense.BlankCorrection)
+  nameWithType: BlankCorrection.operator +(BlankCorrection, BlankCorrection)
+  nameWithType.vb: BlankCorrection.+(BlankCorrection, BlankCorrection)
+- uid: Hse.EviDense.BlankCorrection.op_Addition*
+  name: operator +
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_op_Addition_
+  commentId: Overload:Hse.EviDense.BlankCorrection.op_Addition
+  isSpec: "True"
+  name.vb: +
+  fullName: Hse.EviDense.BlankCorrection.operator +
+  fullName.vb: Hse.EviDense.BlankCorrection.+
+  nameWithType: BlankCorrection.operator +
+  nameWithType.vb: BlankCorrection.+
+- uid: Hse.EviDense.BlankCorrection.op_Division(Hse.EviDense.BlankCorrection,Hse.EviDense.BlankCorrection)
+  name: operator /(BlankCorrection, BlankCorrection)
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_op_Division_Hse_EviDense_BlankCorrection_Hse_EviDense_BlankCorrection_
+  commentId: M:Hse.EviDense.BlankCorrection.op_Division(Hse.EviDense.BlankCorrection,Hse.EviDense.BlankCorrection)
+  name.vb: /(BlankCorrection, BlankCorrection)
+  fullName: Hse.EviDense.BlankCorrection.operator /(Hse.EviDense.BlankCorrection, Hse.EviDense.BlankCorrection)
+  fullName.vb: Hse.EviDense.BlankCorrection./(Hse.EviDense.BlankCorrection, Hse.EviDense.BlankCorrection)
+  nameWithType: BlankCorrection.operator /(BlankCorrection, BlankCorrection)
+  nameWithType.vb: BlankCorrection./(BlankCorrection, BlankCorrection)
+- uid: Hse.EviDense.BlankCorrection.op_Division(Hse.EviDense.BlankCorrection,System.Double)
+  name: operator /(BlankCorrection, double)
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_op_Division_Hse_EviDense_BlankCorrection_System_Double_
+  commentId: M:Hse.EviDense.BlankCorrection.op_Division(Hse.EviDense.BlankCorrection,System.Double)
+  name.vb: /(BlankCorrection, Double)
+  fullName: Hse.EviDense.BlankCorrection.operator /(Hse.EviDense.BlankCorrection, double)
+  fullName.vb: Hse.EviDense.BlankCorrection./(Hse.EviDense.BlankCorrection, Double)
+  nameWithType: BlankCorrection.operator /(BlankCorrection, double)
+  nameWithType.vb: BlankCorrection./(BlankCorrection, Double)
+- uid: Hse.EviDense.BlankCorrection.op_Division*
+  name: operator /
+  href: api/Hse.EviDense.BlankCorrection.html#Hse_EviDense_BlankCorrection_op_Division_
+  commentId: Overload:Hse.EviDense.BlankCorrection.op_Division
+  isSpec: "True"
+  name.vb: /
+  fullName: Hse.EviDense.BlankCorrection.operator /
+  fullName.vb: Hse.EviDense.BlankCorrection./
+  nameWithType: BlankCorrection.operator /
+  nameWithType.vb: BlankCorrection./
+- uid: Hse.EviDense.BlankCorrectionProfile
+  name: BlankCorrectionProfile
+  href: api/Hse.EviDense.BlankCorrectionProfile.html
+  commentId: T:Hse.EviDense.BlankCorrectionProfile
+  fullName: Hse.EviDense.BlankCorrectionProfile
+  nameWithType: BlankCorrectionProfile
+- uid: Hse.EviDense.BlankCorrectionProfile.#ctor(Hse.EviDense.BlankCorrection,System.String)
+  name: BlankCorrectionProfile(BlankCorrection, string?)
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile__ctor_Hse_EviDense_BlankCorrection_System_String_
+  commentId: M:Hse.EviDense.BlankCorrectionProfile.#ctor(Hse.EviDense.BlankCorrection,System.String)
+  name.vb: New(BlankCorrection, String)
+  fullName: Hse.EviDense.BlankCorrectionProfile.BlankCorrectionProfile(Hse.EviDense.BlankCorrection, string?)
+  fullName.vb: Hse.EviDense.BlankCorrectionProfile.New(Hse.EviDense.BlankCorrection, String)
+  nameWithType: BlankCorrectionProfile.BlankCorrectionProfile(BlankCorrection, string?)
+  nameWithType.vb: BlankCorrectionProfile.New(BlankCorrection, String)
+- uid: Hse.EviDense.BlankCorrectionProfile.#ctor*
+  name: BlankCorrectionProfile
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile__ctor_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Hse.EviDense.BlankCorrectionProfile.BlankCorrectionProfile
+  fullName.vb: Hse.EviDense.BlankCorrectionProfile.New
+  nameWithType: BlankCorrectionProfile.BlankCorrectionProfile
+  nameWithType.vb: BlankCorrectionProfile.New
+- uid: Hse.EviDense.BlankCorrectionProfile.BlankCorrection
+  name: BlankCorrection
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_BlankCorrection
+  commentId: P:Hse.EviDense.BlankCorrectionProfile.BlankCorrection
+  fullName: Hse.EviDense.BlankCorrectionProfile.BlankCorrection
+  nameWithType: BlankCorrectionProfile.BlankCorrection
+- uid: Hse.EviDense.BlankCorrectionProfile.BlankCorrection*
+  name: BlankCorrection
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_BlankCorrection_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.BlankCorrection
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.BlankCorrection
+  nameWithType: BlankCorrectionProfile.BlankCorrection
+- uid: Hse.EviDense.BlankCorrectionProfile.Comment
+  name: Comment
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_Comment
+  commentId: P:Hse.EviDense.BlankCorrectionProfile.Comment
+  fullName: Hse.EviDense.BlankCorrectionProfile.Comment
+  nameWithType: BlankCorrectionProfile.Comment
+- uid: Hse.EviDense.BlankCorrectionProfile.Comment*
+  name: Comment
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_Comment_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.Comment
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.Comment
+  nameWithType: BlankCorrectionProfile.Comment
+- uid: Hse.EviDense.BlankCorrectionProfile.FromJson(System.Text.Json.Nodes.JsonNode)
+  name: FromJson(JsonNode?)
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_FromJson_System_Text_Json_Nodes_JsonNode_
+  commentId: M:Hse.EviDense.BlankCorrectionProfile.FromJson(System.Text.Json.Nodes.JsonNode)
+  name.vb: FromJson(JsonNode)
+  fullName: Hse.EviDense.BlankCorrectionProfile.FromJson(System.Text.Json.Nodes.JsonNode?)
+  fullName.vb: Hse.EviDense.BlankCorrectionProfile.FromJson(System.Text.Json.Nodes.JsonNode)
+  nameWithType: BlankCorrectionProfile.FromJson(JsonNode?)
+  nameWithType.vb: BlankCorrectionProfile.FromJson(JsonNode)
+- uid: Hse.EviDense.BlankCorrectionProfile.FromJson*
+  name: FromJson
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_FromJson_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.FromJson
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.FromJson
+  nameWithType: BlankCorrectionProfile.FromJson
+- uid: Hse.EviDense.BlankCorrectionProfile.FromRun(System.String,System.String)
+  name: FromRun(string, string?)
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_FromRun_System_String_System_String_
+  commentId: M:Hse.EviDense.BlankCorrectionProfile.FromRun(System.String,System.String)
+  name.vb: FromRun(String, String)
+  fullName: Hse.EviDense.BlankCorrectionProfile.FromRun(string, string?)
+  fullName.vb: Hse.EviDense.BlankCorrectionProfile.FromRun(String, String)
+  nameWithType: BlankCorrectionProfile.FromRun(string, string?)
+  nameWithType.vb: BlankCorrectionProfile.FromRun(String, String)
+- uid: Hse.EviDense.BlankCorrectionProfile.FromRun*
+  name: FromRun
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_FromRun_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.FromRun
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.FromRun
+  nameWithType: BlankCorrectionProfile.FromRun
+- uid: Hse.EviDense.BlankCorrectionProfile.Load(System.String)
+  name: Load(string)
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_Load_System_String_
+  commentId: M:Hse.EviDense.BlankCorrectionProfile.Load(System.String)
+  name.vb: Load(String)
+  fullName: Hse.EviDense.BlankCorrectionProfile.Load(string)
+  fullName.vb: Hse.EviDense.BlankCorrectionProfile.Load(String)
+  nameWithType: BlankCorrectionProfile.Load(string)
+  nameWithType.vb: BlankCorrectionProfile.Load(String)
+- uid: Hse.EviDense.BlankCorrectionProfile.Load*
+  name: Load
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_Load_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.Load
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.Load
+  nameWithType: BlankCorrectionProfile.Load
+- uid: Hse.EviDense.BlankCorrectionProfile.Save(System.String)
+  name: Save(string)
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_Save_System_String_
+  commentId: M:Hse.EviDense.BlankCorrectionProfile.Save(System.String)
+  name.vb: Save(String)
+  fullName: Hse.EviDense.BlankCorrectionProfile.Save(string)
+  fullName.vb: Hse.EviDense.BlankCorrectionProfile.Save(String)
+  nameWithType: BlankCorrectionProfile.Save(string)
+  nameWithType.vb: BlankCorrectionProfile.Save(String)
+- uid: Hse.EviDense.BlankCorrectionProfile.Save*
+  name: Save
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_Save_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.Save
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.Save
+  nameWithType: BlankCorrectionProfile.Save
+- uid: Hse.EviDense.BlankCorrectionProfile.ToJson
+  name: ToJson()
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_ToJson
+  commentId: M:Hse.EviDense.BlankCorrectionProfile.ToJson
+  fullName: Hse.EviDense.BlankCorrectionProfile.ToJson()
+  nameWithType: BlankCorrectionProfile.ToJson()
+- uid: Hse.EviDense.BlankCorrectionProfile.ToJson*
+  name: ToJson
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_ToJson_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.ToJson
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.ToJson
+  nameWithType: BlankCorrectionProfile.ToJson
+- uid: Hse.EviDense.BlankCorrectionProfile.ToString
+  name: ToString()
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_ToString
+  commentId: M:Hse.EviDense.BlankCorrectionProfile.ToString
+  fullName: Hse.EviDense.BlankCorrectionProfile.ToString()
+  nameWithType: BlankCorrectionProfile.ToString()
+- uid: Hse.EviDense.BlankCorrectionProfile.ToString*
+  name: ToString
+  href: api/Hse.EviDense.BlankCorrectionProfile.html#Hse_EviDense_BlankCorrectionProfile_ToString_
+  commentId: Overload:Hse.EviDense.BlankCorrectionProfile.ToString
+  isSpec: "True"
+  fullName: Hse.EviDense.BlankCorrectionProfile.ToString
+  nameWithType: BlankCorrectionProfile.ToString
 - uid: Hse.EviDense.Channel
   name: Channel
   href: api/Hse.EviDense.Channel.html
@@ -257,6 +730,48 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Device.AddSelfTestDetails
   nameWithType: Device.AddSelfTestDetails
+- uid: Hse.EviDense.Device.AutoMeasureStart(System.Nullable{System.Int32},System.Nullable{System.Int32},System.Boolean)
+  name: AutoMeasureStart(int?, int?, bool)
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_AutoMeasureStart_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Boolean_
+  commentId: M:Hse.EviDense.Device.AutoMeasureStart(System.Nullable{System.Int32},System.Nullable{System.Int32},System.Boolean)
+  name.vb: AutoMeasureStart(Integer?, Integer?, Boolean)
+  fullName: Hse.EviDense.Device.AutoMeasureStart(int?, int?, bool)
+  fullName.vb: Hse.EviDense.Device.AutoMeasureStart(Integer?, Integer?, Boolean)
+  nameWithType: Device.AutoMeasureStart(int?, int?, bool)
+  nameWithType.vb: Device.AutoMeasureStart(Integer?, Integer?, Boolean)
+- uid: Hse.EviDense.Device.AutoMeasureStart*
+  name: AutoMeasureStart
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_AutoMeasureStart_
+  commentId: Overload:Hse.EviDense.Device.AutoMeasureStart
+  isSpec: "True"
+  fullName: Hse.EviDense.Device.AutoMeasureStart
+  nameWithType: Device.AutoMeasureStart
+- uid: Hse.EviDense.Device.AutoMeasureStatus
+  name: AutoMeasureStatus()
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_AutoMeasureStatus
+  commentId: M:Hse.EviDense.Device.AutoMeasureStatus
+  fullName: Hse.EviDense.Device.AutoMeasureStatus()
+  nameWithType: Device.AutoMeasureStatus()
+- uid: Hse.EviDense.Device.AutoMeasureStatus*
+  name: AutoMeasureStatus
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_AutoMeasureStatus_
+  commentId: Overload:Hse.EviDense.Device.AutoMeasureStatus
+  isSpec: "True"
+  fullName: Hse.EviDense.Device.AutoMeasureStatus
+  nameWithType: Device.AutoMeasureStatus
+- uid: Hse.EviDense.Device.AutoMeasureStop
+  name: AutoMeasureStop()
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_AutoMeasureStop
+  commentId: M:Hse.EviDense.Device.AutoMeasureStop
+  fullName: Hse.EviDense.Device.AutoMeasureStop()
+  nameWithType: Device.AutoMeasureStop()
+- uid: Hse.EviDense.Device.AutoMeasureStop*
+  name: AutoMeasureStop
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_AutoMeasureStop_
+  commentId: Overload:Hse.EviDense.Device.AutoMeasureStop
+  isSpec: "True"
+  fullName: Hse.EviDense.Device.AutoMeasureStop
+  nameWithType: Device.AutoMeasureStop
 - uid: Hse.EviDense.Device.Baseline
   name: Baseline()
   href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_Baseline
@@ -421,6 +936,19 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Device.IsSimulation
   nameWithType: Device.IsSimulation
+- uid: Hse.EviDense.Device.LastMeasurements
+  name: LastMeasurements()
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_LastMeasurements
+  commentId: M:Hse.EviDense.Device.LastMeasurements
+  fullName: Hse.EviDense.Device.LastMeasurements()
+  nameWithType: Device.LastMeasurements()
+- uid: Hse.EviDense.Device.LastMeasurements*
+  name: LastMeasurements
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_LastMeasurements_
+  commentId: Overload:Hse.EviDense.Device.LastMeasurements
+  isSpec: "True"
+  fullName: Hse.EviDense.Device.LastMeasurements
+  nameWithType: Device.LastMeasurements
 - uid: Hse.EviDense.Device.Levelling
   name: Levelling()
   href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_Levelling
@@ -460,12 +988,15 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Device.Logging
   nameWithType: Device.Logging
-- uid: Hse.EviDense.Device.Measure
-  name: Measure()
-  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_Measure
-  commentId: M:Hse.EviDense.Device.Measure
-  fullName: Hse.EviDense.Device.Measure()
-  nameWithType: Device.Measure()
+- uid: Hse.EviDense.Device.Measure(System.Int32)
+  name: Measure(int)
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_Measure_System_Int32_
+  commentId: M:Hse.EviDense.Device.Measure(System.Int32)
+  name.vb: Measure(Integer)
+  fullName: Hse.EviDense.Device.Measure(int)
+  fullName.vb: Hse.EviDense.Device.Measure(Integer)
+  nameWithType: Device.Measure(int)
+  nameWithType.vb: Device.Measure(Integer)
 - uid: Hse.EviDense.Device.Measure*
   name: Measure
   href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_Measure_
@@ -473,6 +1004,35 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Device.Measure
   nameWithType: Device.Measure
+- uid: Hse.EviDense.Device.NextEvent(System.Int32)
+  name: NextEvent(int)
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_NextEvent_System_Int32_
+  commentId: M:Hse.EviDense.Device.NextEvent(System.Int32)
+  name.vb: NextEvent(Integer)
+  fullName: Hse.EviDense.Device.NextEvent(int)
+  fullName.vb: Hse.EviDense.Device.NextEvent(Integer)
+  nameWithType: Device.NextEvent(int)
+  nameWithType.vb: Device.NextEvent(Integer)
+- uid: Hse.EviDense.Device.NextEvent*
+  name: NextEvent
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_NextEvent_
+  commentId: Overload:Hse.EviDense.Device.NextEvent
+  isSpec: "True"
+  fullName: Hse.EviDense.Device.NextEvent
+  nameWithType: Device.NextEvent
+- uid: Hse.EviDense.Device.PollEvents
+  name: PollEvents()
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_PollEvents
+  commentId: M:Hse.EviDense.Device.PollEvents
+  fullName: Hse.EviDense.Device.PollEvents()
+  nameWithType: Device.PollEvents()
+- uid: Hse.EviDense.Device.PollEvents*
+  name: PollEvents
+  href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_PollEvents_
+  commentId: Overload:Hse.EviDense.Device.PollEvents
+  isSpec: "True"
+  fullName: Hse.EviDense.Device.PollEvents
+  nameWithType: Device.PollEvents
 - uid: Hse.EviDense.Device.ProductionNumber
   name: ProductionNumber()
   href: api/Hse.EviDense.Device.html#Hse_EviDense_Device_ProductionNumber
@@ -639,6 +1199,60 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Device.Verify
   nameWithType: Device.Verify
+- uid: Hse.EviDense.DeviceEvent
+  name: DeviceEvent
+  href: api/Hse.EviDense.DeviceEvent.html
+  commentId: T:Hse.EviDense.DeviceEvent
+  fullName: Hse.EviDense.DeviceEvent
+  nameWithType: DeviceEvent
+- uid: Hse.EviDense.DeviceEvent.#ctor(System.String)
+  name: DeviceEvent(string)
+  href: api/Hse.EviDense.DeviceEvent.html#Hse_EviDense_DeviceEvent__ctor_System_String_
+  commentId: M:Hse.EviDense.DeviceEvent.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Hse.EviDense.DeviceEvent.DeviceEvent(string)
+  fullName.vb: Hse.EviDense.DeviceEvent.New(String)
+  nameWithType: DeviceEvent.DeviceEvent(string)
+  nameWithType.vb: DeviceEvent.New(String)
+- uid: Hse.EviDense.DeviceEvent.#ctor*
+  name: DeviceEvent
+  href: api/Hse.EviDense.DeviceEvent.html#Hse_EviDense_DeviceEvent__ctor_
+  commentId: Overload:Hse.EviDense.DeviceEvent.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Hse.EviDense.DeviceEvent.DeviceEvent
+  fullName.vb: Hse.EviDense.DeviceEvent.New
+  nameWithType: DeviceEvent.DeviceEvent
+  nameWithType.vb: DeviceEvent.New
+- uid: Hse.EviDense.DeviceEvent.FromProtocol(System.String,System.String[])
+  name: FromProtocol(string, string[])
+  href: api/Hse.EviDense.DeviceEvent.html#Hse_EviDense_DeviceEvent_FromProtocol_System_String_System_String___
+  commentId: M:Hse.EviDense.DeviceEvent.FromProtocol(System.String,System.String[])
+  name.vb: FromProtocol(String, String())
+  fullName: Hse.EviDense.DeviceEvent.FromProtocol(string, string[])
+  fullName.vb: Hse.EviDense.DeviceEvent.FromProtocol(String, String())
+  nameWithType: DeviceEvent.FromProtocol(string, string[])
+  nameWithType.vb: DeviceEvent.FromProtocol(String, String())
+- uid: Hse.EviDense.DeviceEvent.FromProtocol*
+  name: FromProtocol
+  href: api/Hse.EviDense.DeviceEvent.html#Hse_EviDense_DeviceEvent_FromProtocol_
+  commentId: Overload:Hse.EviDense.DeviceEvent.FromProtocol
+  isSpec: "True"
+  fullName: Hse.EviDense.DeviceEvent.FromProtocol
+  nameWithType: DeviceEvent.FromProtocol
+- uid: Hse.EviDense.DeviceEvent.Raw
+  name: Raw
+  href: api/Hse.EviDense.DeviceEvent.html#Hse_EviDense_DeviceEvent_Raw
+  commentId: P:Hse.EviDense.DeviceEvent.Raw
+  fullName: Hse.EviDense.DeviceEvent.Raw
+  nameWithType: DeviceEvent.Raw
+- uid: Hse.EviDense.DeviceEvent.Raw*
+  name: Raw
+  href: api/Hse.EviDense.DeviceEvent.html#Hse_EviDense_DeviceEvent_Raw_
+  commentId: Overload:Hse.EviDense.DeviceEvent.Raw
+  isSpec: "True"
+  fullName: Hse.EviDense.DeviceEvent.Raw
+  nameWithType: DeviceEvent.Raw
 - uid: Hse.EviDense.DeviceFinder
   name: DeviceFinder
   href: api/Hse.EviDense.DeviceFinder.html
@@ -924,6 +1538,12 @@ references:
   commentId: F:Hse.EviDense.Dict.BASELINE_340_SAMPLE
   fullName: Hse.EviDense.Dict.BASELINE_340_SAMPLE
   nameWithType: Dict.BASELINE_340_SAMPLE
+- uid: Hse.EviDense.Dict.BLANK_CORRECTION
+  name: BLANK_CORRECTION
+  href: api/Hse.EviDense.Dict.html#Hse_EviDense_Dict_BLANK_CORRECTION
+  commentId: F:Hse.EviDense.Dict.BLANK_CORRECTION
+  fullName: Hse.EviDense.Dict.BLANK_CORRECTION
+  nameWithType: Dict.BLANK_CORRECTION
 - uid: Hse.EviDense.Dict.BUFFER_BLANK
   name: BUFFER_BLANK
   href: api/Hse.EviDense.Dict.html#Hse_EviDense_Dict_BUFFER_BLANK
@@ -978,12 +1598,6 @@ references:
   commentId: F:Hse.EviDense.Dict.ERRORS
   fullName: Hse.EviDense.Dict.ERRORS
   nameWithType: Dict.ERRORS
-- uid: Hse.EviDense.Dict.FACTORS
-  name: FACTORS
-  href: api/Hse.EviDense.Dict.html#Hse_EviDense_Dict_FACTORS
-  commentId: F:Hse.EviDense.Dict.FACTORS
-  fullName: Hse.EviDense.Dict.FACTORS
-  nameWithType: Dict.FACTORS
 - uid: Hse.EviDense.Dict.FIRMWAREVERSION
   name: FIRMWAREVERSION
   href: api/Hse.EviDense.Dict.html#Hse_EviDense_Dict_FIRMWAREVERSION
@@ -1314,139 +1928,60 @@ references:
   commentId: F:Hse.EviDense.Error.UNKNOWN_COMMAND
   fullName: Hse.EviDense.Error.UNKNOWN_COMMAND
   nameWithType: Error.UNKNOWN_COMMAND
-- uid: Hse.EviDense.Factors
-  name: Factors
-  href: api/Hse.EviDense.Factors.html
-  commentId: T:Hse.EviDense.Factors
-  fullName: Hse.EviDense.Factors
-  nameWithType: Factors
-- uid: Hse.EviDense.Factors.#ctor(Hse.EviDense.Quadruple)
-  name: Factors(Quadruple?)
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors__ctor_Hse_EviDense_Quadruple_
-  commentId: M:Hse.EviDense.Factors.#ctor(Hse.EviDense.Quadruple)
-  name.vb: New(Quadruple)
-  fullName: Hse.EviDense.Factors.Factors(Hse.EviDense.Quadruple?)
-  fullName.vb: Hse.EviDense.Factors.New(Hse.EviDense.Quadruple)
-  nameWithType: Factors.Factors(Quadruple?)
-  nameWithType.vb: Factors.New(Quadruple)
-- uid: Hse.EviDense.Factors.#ctor*
-  name: Factors
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors__ctor_
-  commentId: Overload:Hse.EviDense.Factors.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Hse.EviDense.Factors.Factors
-  fullName.vb: Hse.EviDense.Factors.New
-  nameWithType: Factors.Factors
-  nameWithType.vb: Factors.New
-- uid: Hse.EviDense.Factors.AbsorbanceBufferBlank
-  name: AbsorbanceBufferBlank
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_AbsorbanceBufferBlank
-  commentId: P:Hse.EviDense.Factors.AbsorbanceBufferBlank
-  fullName: Hse.EviDense.Factors.AbsorbanceBufferBlank
-  nameWithType: Factors.AbsorbanceBufferBlank
-- uid: Hse.EviDense.Factors.AbsorbanceBufferBlank*
-  name: AbsorbanceBufferBlank
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_AbsorbanceBufferBlank_
-  commentId: Overload:Hse.EviDense.Factors.AbsorbanceBufferBlank
-  isSpec: "True"
-  fullName: Hse.EviDense.Factors.AbsorbanceBufferBlank
-  nameWithType: Factors.AbsorbanceBufferBlank
-- uid: Hse.EviDense.Factors.FromJson(System.Text.Json.Nodes.JsonNode)
-  name: FromJson(JsonNode?)
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_FromJson_System_Text_Json_Nodes_JsonNode_
-  commentId: M:Hse.EviDense.Factors.FromJson(System.Text.Json.Nodes.JsonNode)
-  name.vb: FromJson(JsonNode)
-  fullName: Hse.EviDense.Factors.FromJson(System.Text.Json.Nodes.JsonNode?)
-  fullName.vb: Hse.EviDense.Factors.FromJson(System.Text.Json.Nodes.JsonNode)
-  nameWithType: Factors.FromJson(JsonNode?)
-  nameWithType.vb: Factors.FromJson(JsonNode)
-- uid: Hse.EviDense.Factors.FromJson*
-  name: FromJson
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_FromJson_
-  commentId: Overload:Hse.EviDense.Factors.FromJson
-  isSpec: "True"
-  fullName: Hse.EviDense.Factors.FromJson
-  nameWithType: Factors.FromJson
-- uid: Hse.EviDense.Factors.ToJson
-  name: ToJson()
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_ToJson
-  commentId: M:Hse.EviDense.Factors.ToJson
-  fullName: Hse.EviDense.Factors.ToJson()
-  nameWithType: Factors.ToJson()
-- uid: Hse.EviDense.Factors.ToJson*
-  name: ToJson
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_ToJson_
-  commentId: Overload:Hse.EviDense.Factors.ToJson
-  isSpec: "True"
-  fullName: Hse.EviDense.Factors.ToJson
-  nameWithType: Factors.ToJson
-- uid: Hse.EviDense.Factors.ToString
-  name: ToString()
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_ToString
-  commentId: M:Hse.EviDense.Factors.ToString
-  fullName: Hse.EviDense.Factors.ToString()
-  nameWithType: Factors.ToString()
-- uid: Hse.EviDense.Factors.ToString*
-  name: ToString
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_ToString_
-  commentId: Overload:Hse.EviDense.Factors.ToString
-  isSpec: "True"
-  fullName: Hse.EviDense.Factors.ToString
-  nameWithType: Factors.ToString
-- uid: Hse.EviDense.Factors.op_Addition(Hse.EviDense.Factors,Hse.EviDense.Factors)
-  name: operator +(Factors, Factors)
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_op_Addition_Hse_EviDense_Factors_Hse_EviDense_Factors_
-  commentId: M:Hse.EviDense.Factors.op_Addition(Hse.EviDense.Factors,Hse.EviDense.Factors)
-  name.vb: +(Factors, Factors)
-  fullName: Hse.EviDense.Factors.operator +(Hse.EviDense.Factors, Hse.EviDense.Factors)
-  fullName.vb: Hse.EviDense.Factors.+(Hse.EviDense.Factors, Hse.EviDense.Factors)
-  nameWithType: Factors.operator +(Factors, Factors)
-  nameWithType.vb: Factors.+(Factors, Factors)
-- uid: Hse.EviDense.Factors.op_Addition*
-  name: operator +
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_op_Addition_
-  commentId: Overload:Hse.EviDense.Factors.op_Addition
-  isSpec: "True"
-  name.vb: +
-  fullName: Hse.EviDense.Factors.operator +
-  fullName.vb: Hse.EviDense.Factors.+
-  nameWithType: Factors.operator +
-  nameWithType.vb: Factors.+
-- uid: Hse.EviDense.Factors.op_Division(Hse.EviDense.Factors,Hse.EviDense.Factors)
-  name: operator /(Factors, Factors)
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_op_Division_Hse_EviDense_Factors_Hse_EviDense_Factors_
-  commentId: M:Hse.EviDense.Factors.op_Division(Hse.EviDense.Factors,Hse.EviDense.Factors)
-  name.vb: /(Factors, Factors)
-  fullName: Hse.EviDense.Factors.operator /(Hse.EviDense.Factors, Hse.EviDense.Factors)
-  fullName.vb: Hse.EviDense.Factors./(Hse.EviDense.Factors, Hse.EviDense.Factors)
-  nameWithType: Factors.operator /(Factors, Factors)
-  nameWithType.vb: Factors./(Factors, Factors)
-- uid: Hse.EviDense.Factors.op_Division(Hse.EviDense.Factors,System.Double)
-  name: operator /(Factors, double)
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_op_Division_Hse_EviDense_Factors_System_Double_
-  commentId: M:Hse.EviDense.Factors.op_Division(Hse.EviDense.Factors,System.Double)
-  name.vb: /(Factors, Double)
-  fullName: Hse.EviDense.Factors.operator /(Hse.EviDense.Factors, double)
-  fullName.vb: Hse.EviDense.Factors./(Hse.EviDense.Factors, Double)
-  nameWithType: Factors.operator /(Factors, double)
-  nameWithType.vb: Factors./(Factors, Double)
-- uid: Hse.EviDense.Factors.op_Division*
-  name: operator /
-  href: api/Hse.EviDense.Factors.html#Hse_EviDense_Factors_op_Division_
-  commentId: Overload:Hse.EviDense.Factors.op_Division
-  isSpec: "True"
-  name.vb: /
-  fullName: Hse.EviDense.Factors.operator /
-  fullName.vb: Hse.EviDense.Factors./
-  nameWithType: Factors.operator /
-  nameWithType.vb: Factors./
 - uid: Hse.EviDense.Index
   name: Index
   href: api/Hse.EviDense.Index.html
   commentId: T:Hse.EviDense.Index
   fullName: Hse.EviDense.Index
   nameWithType: Index
+- uid: Hse.EviDense.Index.AUTOMEASURE_BASELINE_SAMPLE_COUNT
+  name: AUTOMEASURE_BASELINE_SAMPLE_COUNT
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_BASELINE_SAMPLE_COUNT
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_BASELINE_SAMPLE_COUNT
+  fullName: Hse.EviDense.Index.AUTOMEASURE_BASELINE_SAMPLE_COUNT
+  nameWithType: Index.AUTOMEASURE_BASELINE_SAMPLE_COUNT
+- uid: Hse.EviDense.Index.AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE
+  name: AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE
+  fullName: Hse.EviDense.Index.AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE
+  nameWithType: Index.AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE
+- uid: Hse.EviDense.Index.AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE
+  name: AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE
+  fullName: Hse.EviDense.Index.AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE
+  nameWithType: Index.AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE
+- uid: Hse.EviDense.Index.AUTOMEASURE_INSERT_THRESHOLD_PERMILLE
+  name: AUTOMEASURE_INSERT_THRESHOLD_PERMILLE
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_INSERT_THRESHOLD_PERMILLE
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_INSERT_THRESHOLD_PERMILLE
+  fullName: Hse.EviDense.Index.AUTOMEASURE_INSERT_THRESHOLD_PERMILLE
+  nameWithType: Index.AUTOMEASURE_INSERT_THRESHOLD_PERMILLE
+- uid: Hse.EviDense.Index.AUTOMEASURE_PERSISTENCE_COUNT
+  name: AUTOMEASURE_PERSISTENCE_COUNT
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_PERSISTENCE_COUNT
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_PERSISTENCE_COUNT
+  fullName: Hse.EviDense.Index.AUTOMEASURE_PERSISTENCE_COUNT
+  nameWithType: Index.AUTOMEASURE_PERSISTENCE_COUNT
+- uid: Hse.EviDense.Index.AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE
+  name: AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE
+  fullName: Hse.EviDense.Index.AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE
+  nameWithType: Index.AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE
+- uid: Hse.EviDense.Index.AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE
+  name: AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE
+  fullName: Hse.EviDense.Index.AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE
+  nameWithType: Index.AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE
+- uid: Hse.EviDense.Index.AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT
+  name: AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT
+  href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT
+  commentId: F:Hse.EviDense.Index.AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT
+  fullName: Hse.EviDense.Index.AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT
+  nameWithType: Index.AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT
 - uid: Hse.EviDense.Index.LAST_MEASUREMENT_COUNT
   name: LAST_MEASUREMENT_COUNT
   href: api/Hse.EviDense.Index.html#Hse_EviDense_Index_LAST_MEASUREMENT_COUNT
@@ -1789,147 +2324,6 @@ references:
   commentId: F:Hse.EviDense.Index.VERSION
   fullName: Hse.EviDense.Index.VERSION
   nameWithType: Index.VERSION
-- uid: Hse.EviDense.Kit
-  name: Kit
-  href: api/Hse.EviDense.Kit.html
-  commentId: T:Hse.EviDense.Kit
-  fullName: Hse.EviDense.Kit
-  nameWithType: Kit
-- uid: Hse.EviDense.Kit.#ctor(Hse.EviDense.Factors,System.String)
-  name: Kit(Factors, string?)
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit__ctor_Hse_EviDense_Factors_System_String_
-  commentId: M:Hse.EviDense.Kit.#ctor(Hse.EviDense.Factors,System.String)
-  name.vb: New(Factors, String)
-  fullName: Hse.EviDense.Kit.Kit(Hse.EviDense.Factors, string?)
-  fullName.vb: Hse.EviDense.Kit.New(Hse.EviDense.Factors, String)
-  nameWithType: Kit.Kit(Factors, string?)
-  nameWithType.vb: Kit.New(Factors, String)
-- uid: Hse.EviDense.Kit.#ctor*
-  name: Kit
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit__ctor_
-  commentId: Overload:Hse.EviDense.Kit.#ctor
-  isSpec: "True"
-  name.vb: New
-  fullName: Hse.EviDense.Kit.Kit
-  fullName.vb: Hse.EviDense.Kit.New
-  nameWithType: Kit.Kit
-  nameWithType.vb: Kit.New
-- uid: Hse.EviDense.Kit.Comment
-  name: Comment
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Comment
-  commentId: P:Hse.EviDense.Kit.Comment
-  fullName: Hse.EviDense.Kit.Comment
-  nameWithType: Kit.Comment
-- uid: Hse.EviDense.Kit.Comment*
-  name: Comment
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Comment_
-  commentId: Overload:Hse.EviDense.Kit.Comment
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.Comment
-  nameWithType: Kit.Comment
-- uid: Hse.EviDense.Kit.Factors
-  name: Factors
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Factors
-  commentId: P:Hse.EviDense.Kit.Factors
-  fullName: Hse.EviDense.Kit.Factors
-  nameWithType: Kit.Factors
-- uid: Hse.EviDense.Kit.Factors*
-  name: Factors
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Factors_
-  commentId: Overload:Hse.EviDense.Kit.Factors
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.Factors
-  nameWithType: Kit.Factors
-- uid: Hse.EviDense.Kit.FromJson(System.Text.Json.Nodes.JsonNode)
-  name: FromJson(JsonNode?)
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_FromJson_System_Text_Json_Nodes_JsonNode_
-  commentId: M:Hse.EviDense.Kit.FromJson(System.Text.Json.Nodes.JsonNode)
-  name.vb: FromJson(JsonNode)
-  fullName: Hse.EviDense.Kit.FromJson(System.Text.Json.Nodes.JsonNode?)
-  fullName.vb: Hse.EviDense.Kit.FromJson(System.Text.Json.Nodes.JsonNode)
-  nameWithType: Kit.FromJson(JsonNode?)
-  nameWithType.vb: Kit.FromJson(JsonNode)
-- uid: Hse.EviDense.Kit.FromJson*
-  name: FromJson
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_FromJson_
-  commentId: Overload:Hse.EviDense.Kit.FromJson
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.FromJson
-  nameWithType: Kit.FromJson
-- uid: Hse.EviDense.Kit.FromRun(System.String,System.String)
-  name: FromRun(string, string?)
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_FromRun_System_String_System_String_
-  commentId: M:Hse.EviDense.Kit.FromRun(System.String,System.String)
-  name.vb: FromRun(String, String)
-  fullName: Hse.EviDense.Kit.FromRun(string, string?)
-  fullName.vb: Hse.EviDense.Kit.FromRun(String, String)
-  nameWithType: Kit.FromRun(string, string?)
-  nameWithType.vb: Kit.FromRun(String, String)
-- uid: Hse.EviDense.Kit.FromRun*
-  name: FromRun
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_FromRun_
-  commentId: Overload:Hse.EviDense.Kit.FromRun
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.FromRun
-  nameWithType: Kit.FromRun
-- uid: Hse.EviDense.Kit.Load(System.String)
-  name: Load(string)
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Load_System_String_
-  commentId: M:Hse.EviDense.Kit.Load(System.String)
-  name.vb: Load(String)
-  fullName: Hse.EviDense.Kit.Load(string)
-  fullName.vb: Hse.EviDense.Kit.Load(String)
-  nameWithType: Kit.Load(string)
-  nameWithType.vb: Kit.Load(String)
-- uid: Hse.EviDense.Kit.Load*
-  name: Load
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Load_
-  commentId: Overload:Hse.EviDense.Kit.Load
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.Load
-  nameWithType: Kit.Load
-- uid: Hse.EviDense.Kit.Save(System.String)
-  name: Save(string)
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Save_System_String_
-  commentId: M:Hse.EviDense.Kit.Save(System.String)
-  name.vb: Save(String)
-  fullName: Hse.EviDense.Kit.Save(string)
-  fullName.vb: Hse.EviDense.Kit.Save(String)
-  nameWithType: Kit.Save(string)
-  nameWithType.vb: Kit.Save(String)
-- uid: Hse.EviDense.Kit.Save*
-  name: Save
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_Save_
-  commentId: Overload:Hse.EviDense.Kit.Save
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.Save
-  nameWithType: Kit.Save
-- uid: Hse.EviDense.Kit.ToJson
-  name: ToJson()
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_ToJson
-  commentId: M:Hse.EviDense.Kit.ToJson
-  fullName: Hse.EviDense.Kit.ToJson()
-  nameWithType: Kit.ToJson()
-- uid: Hse.EviDense.Kit.ToJson*
-  name: ToJson
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_ToJson_
-  commentId: Overload:Hse.EviDense.Kit.ToJson
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.ToJson
-  nameWithType: Kit.ToJson
-- uid: Hse.EviDense.Kit.ToString
-  name: ToString()
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_ToString
-  commentId: M:Hse.EviDense.Kit.ToString
-  fullName: Hse.EviDense.Kit.ToString()
-  nameWithType: Kit.ToString()
-- uid: Hse.EviDense.Kit.ToString*
-  name: ToString
-  href: api/Hse.EviDense.Kit.html#Hse_EviDense_Kit_ToString_
-  commentId: Overload:Hse.EviDense.Kit.ToString
-  isSpec: "True"
-  fullName: Hse.EviDense.Kit.ToString
-  nameWithType: Kit.ToString
 - uid: Hse.EviDense.Led
   name: Led
   href: api/Hse.EviDense.Led.html
@@ -2213,6 +2607,35 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Measurement.Absorbance
   nameWithType: Measurement.Absorbance
+- uid: Hse.EviDense.Measurement.BlankCorrection
+  name: BlankCorrection()
+  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_BlankCorrection
+  commentId: M:Hse.EviDense.Measurement.BlankCorrection
+  fullName: Hse.EviDense.Measurement.BlankCorrection()
+  nameWithType: Measurement.BlankCorrection()
+- uid: Hse.EviDense.Measurement.BlankCorrection*
+  name: BlankCorrection
+  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_BlankCorrection_
+  commentId: Overload:Hse.EviDense.Measurement.BlankCorrection
+  isSpec: "True"
+  fullName: Hse.EviDense.Measurement.BlankCorrection
+  nameWithType: Measurement.BlankCorrection
+- uid: Hse.EviDense.Measurement.BlankCorrectionFromJson(System.Text.Json.Nodes.JsonNode)
+  name: BlankCorrectionFromJson(JsonNode?)
+  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_BlankCorrectionFromJson_System_Text_Json_Nodes_JsonNode_
+  commentId: M:Hse.EviDense.Measurement.BlankCorrectionFromJson(System.Text.Json.Nodes.JsonNode)
+  name.vb: BlankCorrectionFromJson(JsonNode)
+  fullName: Hse.EviDense.Measurement.BlankCorrectionFromJson(System.Text.Json.Nodes.JsonNode?)
+  fullName.vb: Hse.EviDense.Measurement.BlankCorrectionFromJson(System.Text.Json.Nodes.JsonNode)
+  nameWithType: Measurement.BlankCorrectionFromJson(JsonNode?)
+  nameWithType.vb: Measurement.BlankCorrectionFromJson(JsonNode)
+- uid: Hse.EviDense.Measurement.BlankCorrectionFromJson*
+  name: BlankCorrectionFromJson
+  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_BlankCorrectionFromJson_
+  commentId: Overload:Hse.EviDense.Measurement.BlankCorrectionFromJson
+  isSpec: "True"
+  fullName: Hse.EviDense.Measurement.BlankCorrectionFromJson
+  nameWithType: Measurement.BlankCorrectionFromJson
 - uid: Hse.EviDense.Measurement.CalculateAbsorbance(Hse.EviDense.SingleMeasurement,Hse.EviDense.SingleMeasurement,Hse.EviDense.Quadruple)
   name: CalculateAbsorbance(SingleMeasurement, SingleMeasurement, Quadruple?)
   href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_CalculateAbsorbance_Hse_EviDense_SingleMeasurement_Hse_EviDense_SingleMeasurement_Hse_EviDense_Quadruple_
@@ -2248,35 +2671,6 @@ references:
   commentId: F:Hse.EviDense.Measurement.DefaultCuvettePathLength
   fullName: Hse.EviDense.Measurement.DefaultCuvettePathLength
   nameWithType: Measurement.DefaultCuvettePathLength
-- uid: Hse.EviDense.Measurement.Factors
-  name: Factors()
-  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Factors
-  commentId: M:Hse.EviDense.Measurement.Factors
-  fullName: Hse.EviDense.Measurement.Factors()
-  nameWithType: Measurement.Factors()
-- uid: Hse.EviDense.Measurement.Factors*
-  name: Factors
-  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Factors_
-  commentId: Overload:Hse.EviDense.Measurement.Factors
-  isSpec: "True"
-  fullName: Hse.EviDense.Measurement.Factors
-  nameWithType: Measurement.Factors
-- uid: Hse.EviDense.Measurement.FactorsFromJson(System.Text.Json.Nodes.JsonNode)
-  name: FactorsFromJson(JsonNode?)
-  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_FactorsFromJson_System_Text_Json_Nodes_JsonNode_
-  commentId: M:Hse.EviDense.Measurement.FactorsFromJson(System.Text.Json.Nodes.JsonNode)
-  name.vb: FactorsFromJson(JsonNode)
-  fullName: Hse.EviDense.Measurement.FactorsFromJson(System.Text.Json.Nodes.JsonNode?)
-  fullName.vb: Hse.EviDense.Measurement.FactorsFromJson(System.Text.Json.Nodes.JsonNode)
-  nameWithType: Measurement.FactorsFromJson(JsonNode?)
-  nameWithType.vb: Measurement.FactorsFromJson(JsonNode)
-- uid: Hse.EviDense.Measurement.FactorsFromJson*
-  name: FactorsFromJson
-  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_FactorsFromJson_
-  commentId: Overload:Hse.EviDense.Measurement.FactorsFromJson
-  isSpec: "True"
-  fullName: Hse.EviDense.Measurement.FactorsFromJson
-  nameWithType: Measurement.FactorsFromJson
 - uid: Hse.EviDense.Measurement.FromJson(System.Text.Json.Nodes.JsonNode)
   name: FromJson(JsonNode?)
   href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_FromJson_System_Text_Json_Nodes_JsonNode_
@@ -2293,15 +2687,15 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Measurement.FromJson
   nameWithType: Measurement.FromJson
-- uid: Hse.EviDense.Measurement.Results(Hse.EviDense.Factors,System.Double,Hse.EviDense.DeviceSettings)
-  name: Results(Factors, double, DeviceSettings?)
-  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Results_Hse_EviDense_Factors_System_Double_Hse_EviDense_DeviceSettings_
-  commentId: M:Hse.EviDense.Measurement.Results(Hse.EviDense.Factors,System.Double,Hse.EviDense.DeviceSettings)
-  name.vb: Results(Factors, Double, DeviceSettings)
-  fullName: Hse.EviDense.Measurement.Results(Hse.EviDense.Factors, double, Hse.EviDense.DeviceSettings?)
-  fullName.vb: Hse.EviDense.Measurement.Results(Hse.EviDense.Factors, Double, Hse.EviDense.DeviceSettings)
-  nameWithType: Measurement.Results(Factors, double, DeviceSettings?)
-  nameWithType.vb: Measurement.Results(Factors, Double, DeviceSettings)
+- uid: Hse.EviDense.Measurement.Results(Hse.EviDense.BlankCorrection,System.Double,Hse.EviDense.DeviceSettings)
+  name: Results(BlankCorrection, double, DeviceSettings?)
+  href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Results_Hse_EviDense_BlankCorrection_System_Double_Hse_EviDense_DeviceSettings_
+  commentId: M:Hse.EviDense.Measurement.Results(Hse.EviDense.BlankCorrection,System.Double,Hse.EviDense.DeviceSettings)
+  name.vb: Results(BlankCorrection, Double, DeviceSettings)
+  fullName: Hse.EviDense.Measurement.Results(Hse.EviDense.BlankCorrection, double, Hse.EviDense.DeviceSettings?)
+  fullName.vb: Hse.EviDense.Measurement.Results(Hse.EviDense.BlankCorrection, Double, Hse.EviDense.DeviceSettings)
+  nameWithType: Measurement.Results(BlankCorrection, double, DeviceSettings?)
+  nameWithType.vb: Measurement.Results(BlankCorrection, Double, DeviceSettings)
 - uid: Hse.EviDense.Measurement.Results*
   name: Results
   href: api/Hse.EviDense.Measurement.html#Hse_EviDense_Measurement_Results_
@@ -2633,6 +3027,83 @@ references:
   fullName.vb: Hse.EviDense.Quadruple.-
   nameWithType: Quadruple.operator -
   nameWithType.vb: Quadruple.-
+- uid: Hse.EviDense.RawMeasurementEvent
+  name: RawMeasurementEvent
+  href: api/Hse.EviDense.RawMeasurementEvent.html
+  commentId: T:Hse.EviDense.RawMeasurementEvent
+  fullName: Hse.EviDense.RawMeasurementEvent
+  nameWithType: RawMeasurementEvent
+- uid: Hse.EviDense.RawMeasurementEvent.#ctor(System.String,System.Int32,System.Int32,System.Int32,System.Int32)
+  name: RawMeasurementEvent(string, int, int, int, int)
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent__ctor_System_String_System_Int32_System_Int32_System_Int32_System_Int32_
+  commentId: M:Hse.EviDense.RawMeasurementEvent.#ctor(System.String,System.Int32,System.Int32,System.Int32,System.Int32)
+  name.vb: New(String, Integer, Integer, Integer, Integer)
+  fullName: Hse.EviDense.RawMeasurementEvent.RawMeasurementEvent(string, int, int, int, int)
+  fullName.vb: Hse.EviDense.RawMeasurementEvent.New(String, Integer, Integer, Integer, Integer)
+  nameWithType: RawMeasurementEvent.RawMeasurementEvent(string, int, int, int, int)
+  nameWithType.vb: RawMeasurementEvent.New(String, Integer, Integer, Integer, Integer)
+- uid: Hse.EviDense.RawMeasurementEvent.#ctor*
+  name: RawMeasurementEvent
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent__ctor_
+  commentId: Overload:Hse.EviDense.RawMeasurementEvent.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Hse.EviDense.RawMeasurementEvent.RawMeasurementEvent
+  fullName.vb: Hse.EviDense.RawMeasurementEvent.New
+  nameWithType: RawMeasurementEvent.RawMeasurementEvent
+  nameWithType.vb: RawMeasurementEvent.New
+- uid: Hse.EviDense.RawMeasurementEvent.Current
+  name: Current
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_Current
+  commentId: P:Hse.EviDense.RawMeasurementEvent.Current
+  fullName: Hse.EviDense.RawMeasurementEvent.Current
+  nameWithType: RawMeasurementEvent.Current
+- uid: Hse.EviDense.RawMeasurementEvent.Current*
+  name: Current
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_Current_
+  commentId: Overload:Hse.EviDense.RawMeasurementEvent.Current
+  isSpec: "True"
+  fullName: Hse.EviDense.RawMeasurementEvent.Current
+  nameWithType: RawMeasurementEvent.Current
+- uid: Hse.EviDense.RawMeasurementEvent.ReferenceValue
+  name: ReferenceValue
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_ReferenceValue
+  commentId: P:Hse.EviDense.RawMeasurementEvent.ReferenceValue
+  fullName: Hse.EviDense.RawMeasurementEvent.ReferenceValue
+  nameWithType: RawMeasurementEvent.ReferenceValue
+- uid: Hse.EviDense.RawMeasurementEvent.ReferenceValue*
+  name: ReferenceValue
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_ReferenceValue_
+  commentId: Overload:Hse.EviDense.RawMeasurementEvent.ReferenceValue
+  isSpec: "True"
+  fullName: Hse.EviDense.RawMeasurementEvent.ReferenceValue
+  nameWithType: RawMeasurementEvent.ReferenceValue
+- uid: Hse.EviDense.RawMeasurementEvent.SampleValue
+  name: SampleValue
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_SampleValue
+  commentId: P:Hse.EviDense.RawMeasurementEvent.SampleValue
+  fullName: Hse.EviDense.RawMeasurementEvent.SampleValue
+  nameWithType: RawMeasurementEvent.SampleValue
+- uid: Hse.EviDense.RawMeasurementEvent.SampleValue*
+  name: SampleValue
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_SampleValue_
+  commentId: Overload:Hse.EviDense.RawMeasurementEvent.SampleValue
+  isSpec: "True"
+  fullName: Hse.EviDense.RawMeasurementEvent.SampleValue
+  nameWithType: RawMeasurementEvent.SampleValue
+- uid: Hse.EviDense.RawMeasurementEvent.Vref
+  name: Vref
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_Vref
+  commentId: P:Hse.EviDense.RawMeasurementEvent.Vref
+  fullName: Hse.EviDense.RawMeasurementEvent.Vref
+  nameWithType: RawMeasurementEvent.Vref
+- uid: Hse.EviDense.RawMeasurementEvent.Vref*
+  name: Vref
+  href: api/Hse.EviDense.RawMeasurementEvent.html#Hse_EviDense_RawMeasurementEvent_Vref_
+  commentId: Overload:Hse.EviDense.RawMeasurementEvent.Vref
+  isSpec: "True"
+  fullName: Hse.EviDense.RawMeasurementEvent.Vref
+  nameWithType: RawMeasurementEvent.Vref
 - uid: Hse.EviDense.Results
   name: Results
   href: api/Hse.EviDense.Results.html
@@ -2884,6 +3355,93 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Run.Air
   nameWithType: Run.Air
+- uid: Hse.EviDense.Run.AutoMeasureBaseline
+  name: AutoMeasureBaseline()
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureBaseline
+  commentId: M:Hse.EviDense.Run.AutoMeasureBaseline
+  fullName: Hse.EviDense.Run.AutoMeasureBaseline()
+  nameWithType: Run.AutoMeasureBaseline()
+- uid: Hse.EviDense.Run.AutoMeasureBaseline*
+  name: AutoMeasureBaseline
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureBaseline_
+  commentId: Overload:Hse.EviDense.Run.AutoMeasureBaseline
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.AutoMeasureBaseline
+  nameWithType: Run.AutoMeasureBaseline
+- uid: Hse.EviDense.Run.AutoMeasureStart(System.Nullable{System.Int32},System.Nullable{System.Int32},System.Boolean)
+  name: AutoMeasureStart(int?, int?, bool)
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureStart_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Boolean_
+  commentId: M:Hse.EviDense.Run.AutoMeasureStart(System.Nullable{System.Int32},System.Nullable{System.Int32},System.Boolean)
+  name.vb: AutoMeasureStart(Integer?, Integer?, Boolean)
+  fullName: Hse.EviDense.Run.AutoMeasureStart(int?, int?, bool)
+  fullName.vb: Hse.EviDense.Run.AutoMeasureStart(Integer?, Integer?, Boolean)
+  nameWithType: Run.AutoMeasureStart(int?, int?, bool)
+  nameWithType.vb: Run.AutoMeasureStart(Integer?, Integer?, Boolean)
+- uid: Hse.EviDense.Run.AutoMeasureStart*
+  name: AutoMeasureStart
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureStart_
+  commentId: Overload:Hse.EviDense.Run.AutoMeasureStart
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.AutoMeasureStart
+  nameWithType: Run.AutoMeasureStart
+- uid: Hse.EviDense.Run.AutoMeasureStatus
+  name: AutoMeasureStatus()
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureStatus
+  commentId: M:Hse.EviDense.Run.AutoMeasureStatus
+  fullName: Hse.EviDense.Run.AutoMeasureStatus()
+  nameWithType: Run.AutoMeasureStatus()
+- uid: Hse.EviDense.Run.AutoMeasureStatus*
+  name: AutoMeasureStatus
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureStatus_
+  commentId: Overload:Hse.EviDense.Run.AutoMeasureStatus
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.AutoMeasureStatus
+  nameWithType: Run.AutoMeasureStatus
+- uid: Hse.EviDense.Run.AutoMeasureStop
+  name: AutoMeasureStop()
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureStop
+  commentId: M:Hse.EviDense.Run.AutoMeasureStop
+  fullName: Hse.EviDense.Run.AutoMeasureStop()
+  nameWithType: Run.AutoMeasureStop()
+- uid: Hse.EviDense.Run.AutoMeasureStop*
+  name: AutoMeasureStop
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureStop_
+  commentId: Overload:Hse.EviDense.Run.AutoMeasureStop
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.AutoMeasureStop
+  nameWithType: Run.AutoMeasureStop
+- uid: Hse.EviDense.Run.AutoMeasurementResult(System.String)
+  name: AutoMeasurementResult(string)
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasurementResult_System_String_
+  commentId: M:Hse.EviDense.Run.AutoMeasurementResult(System.String)
+  name.vb: AutoMeasurementResult(String)
+  fullName: Hse.EviDense.Run.AutoMeasurementResult(string)
+  fullName.vb: Hse.EviDense.Run.AutoMeasurementResult(String)
+  nameWithType: Run.AutoMeasurementResult(string)
+  nameWithType.vb: Run.AutoMeasurementResult(String)
+- uid: Hse.EviDense.Run.AutoMeasurementResult*
+  name: AutoMeasurementResult
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasurementResult_
+  commentId: Overload:Hse.EviDense.Run.AutoMeasurementResult
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.AutoMeasurementResult
+  nameWithType: Run.AutoMeasurementResult
+- uid: Hse.EviDense.Run.AutoMeasurementWaitForCompletion(System.Int32)
+  name: AutoMeasurementWaitForCompletion(int)
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasurementWaitForCompletion_System_Int32_
+  commentId: M:Hse.EviDense.Run.AutoMeasurementWaitForCompletion(System.Int32)
+  name.vb: AutoMeasurementWaitForCompletion(Integer)
+  fullName: Hse.EviDense.Run.AutoMeasurementWaitForCompletion(int)
+  fullName.vb: Hse.EviDense.Run.AutoMeasurementWaitForCompletion(Integer)
+  nameWithType: Run.AutoMeasurementWaitForCompletion(int)
+  nameWithType.vb: Run.AutoMeasurementWaitForCompletion(Integer)
+- uid: Hse.EviDense.Run.AutoMeasurementWaitForCompletion*
+  name: AutoMeasurementWaitForCompletion
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasurementWaitForCompletion_
+  commentId: Overload:Hse.EviDense.Run.AutoMeasurementWaitForCompletion
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.AutoMeasurementWaitForCompletion
+  nameWithType: Run.AutoMeasurementWaitForCompletion
 - uid: Hse.EviDense.Run.Baseline
   name: Baseline
   href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_Baseline
@@ -2897,6 +3455,19 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Run.Baseline
   nameWithType: Run.Baseline
+- uid: Hse.EviDense.Run.BlankCorrection
+  name: BlankCorrection
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_BlankCorrection
+  commentId: P:Hse.EviDense.Run.BlankCorrection
+  fullName: Hse.EviDense.Run.BlankCorrection
+  nameWithType: Run.BlankCorrection
+- uid: Hse.EviDense.Run.BlankCorrection*
+  name: BlankCorrection
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_BlankCorrection_
+  commentId: Overload:Hse.EviDense.Run.BlankCorrection
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.BlankCorrection
+  nameWithType: Run.BlankCorrection
 - uid: Hse.EviDense.Run.Count
   name: Count
   href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_Count
@@ -2936,6 +3507,22 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Run.Dispose
   nameWithType: Run.Dispose
+- uid: Hse.EviDense.Run.ExportAsBlankCorrectionProfile(System.String,System.String)
+  name: ExportAsBlankCorrectionProfile(string, string?)
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ExportAsBlankCorrectionProfile_System_String_System_String_
+  commentId: M:Hse.EviDense.Run.ExportAsBlankCorrectionProfile(System.String,System.String)
+  name.vb: ExportAsBlankCorrectionProfile(String, String)
+  fullName: Hse.EviDense.Run.ExportAsBlankCorrectionProfile(string, string?)
+  fullName.vb: Hse.EviDense.Run.ExportAsBlankCorrectionProfile(String, String)
+  nameWithType: Run.ExportAsBlankCorrectionProfile(string, string?)
+  nameWithType.vb: Run.ExportAsBlankCorrectionProfile(String, String)
+- uid: Hse.EviDense.Run.ExportAsBlankCorrectionProfile*
+  name: ExportAsBlankCorrectionProfile
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ExportAsBlankCorrectionProfile_
+  commentId: Overload:Hse.EviDense.Run.ExportAsBlankCorrectionProfile
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.ExportAsBlankCorrectionProfile
+  nameWithType: Run.ExportAsBlankCorrectionProfile
 - uid: Hse.EviDense.Run.ExportAsCsv
   name: ExportAsCsv()
   href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ExportAsCsv
@@ -2949,35 +3536,6 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Run.ExportAsCsv
   nameWithType: Run.ExportAsCsv
-- uid: Hse.EviDense.Run.ExportAsKit(System.String,System.String)
-  name: ExportAsKit(string, string?)
-  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ExportAsKit_System_String_System_String_
-  commentId: M:Hse.EviDense.Run.ExportAsKit(System.String,System.String)
-  name.vb: ExportAsKit(String, String)
-  fullName: Hse.EviDense.Run.ExportAsKit(string, string?)
-  fullName.vb: Hse.EviDense.Run.ExportAsKit(String, String)
-  nameWithType: Run.ExportAsKit(string, string?)
-  nameWithType.vb: Run.ExportAsKit(String, String)
-- uid: Hse.EviDense.Run.ExportAsKit*
-  name: ExportAsKit
-  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ExportAsKit_
-  commentId: Overload:Hse.EviDense.Run.ExportAsKit
-  isSpec: "True"
-  fullName: Hse.EviDense.Run.ExportAsKit
-  nameWithType: Run.ExportAsKit
-- uid: Hse.EviDense.Run.Factors
-  name: Factors
-  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_Factors
-  commentId: P:Hse.EviDense.Run.Factors
-  fullName: Hse.EviDense.Run.Factors
-  nameWithType: Run.Factors
-- uid: Hse.EviDense.Run.Factors*
-  name: Factors
-  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_Factors_
-  commentId: Overload:Hse.EviDense.Run.Factors
-  isSpec: "True"
-  fullName: Hse.EviDense.Run.Factors
-  nameWithType: Run.Factors
 - uid: Hse.EviDense.Run.Filename
   name: Filename
   href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_Filename
@@ -3007,22 +3565,38 @@ references:
   isSpec: "True"
   fullName: Hse.EviDense.Run.~Run
   nameWithType: Run.~Run
-- uid: Hse.EviDense.Run.ImportKit(System.String)
-  name: ImportKit(string)
-  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ImportKit_System_String_
-  commentId: M:Hse.EviDense.Run.ImportKit(System.String)
-  name.vb: ImportKit(String)
-  fullName: Hse.EviDense.Run.ImportKit(string)
-  fullName.vb: Hse.EviDense.Run.ImportKit(String)
-  nameWithType: Run.ImportKit(string)
-  nameWithType.vb: Run.ImportKit(String)
-- uid: Hse.EviDense.Run.ImportKit*
-  name: ImportKit
-  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ImportKit_
-  commentId: Overload:Hse.EviDense.Run.ImportKit
+- uid: Hse.EviDense.Run.ImportBlankCorrectionProfile(System.String)
+  name: ImportBlankCorrectionProfile(string)
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ImportBlankCorrectionProfile_System_String_
+  commentId: M:Hse.EviDense.Run.ImportBlankCorrectionProfile(System.String)
+  name.vb: ImportBlankCorrectionProfile(String)
+  fullName: Hse.EviDense.Run.ImportBlankCorrectionProfile(string)
+  fullName.vb: Hse.EviDense.Run.ImportBlankCorrectionProfile(String)
+  nameWithType: Run.ImportBlankCorrectionProfile(string)
+  nameWithType.vb: Run.ImportBlankCorrectionProfile(String)
+- uid: Hse.EviDense.Run.ImportBlankCorrectionProfile*
+  name: ImportBlankCorrectionProfile
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_ImportBlankCorrectionProfile_
+  commentId: Overload:Hse.EviDense.Run.ImportBlankCorrectionProfile
   isSpec: "True"
-  fullName: Hse.EviDense.Run.ImportKit
-  nameWithType: Run.ImportKit
+  fullName: Hse.EviDense.Run.ImportBlankCorrectionProfile
+  nameWithType: Run.ImportBlankCorrectionProfile
+- uid: Hse.EviDense.Run.LastMeasurements(System.String)
+  name: LastMeasurements(string)
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_LastMeasurements_System_String_
+  commentId: M:Hse.EviDense.Run.LastMeasurements(System.String)
+  name.vb: LastMeasurements(String)
+  fullName: Hse.EviDense.Run.LastMeasurements(string)
+  fullName.vb: Hse.EviDense.Run.LastMeasurements(String)
+  nameWithType: Run.LastMeasurements(string)
+  nameWithType.vb: Run.LastMeasurements(String)
+- uid: Hse.EviDense.Run.LastMeasurements*
+  name: LastMeasurements
+  href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_LastMeasurements_
+  commentId: Overload:Hse.EviDense.Run.LastMeasurements
+  isSpec: "True"
+  fullName: Hse.EviDense.Run.LastMeasurements
+  nameWithType: Run.LastMeasurements
 - uid: Hse.EviDense.Run.LoadState(System.String)
   name: LoadState(string?)
   href: api/Hse.EviDense.Run.html#Hse_EviDense_Run_LoadState_System_String_
@@ -3939,15 +4513,15 @@ references:
   fullName.vb: Hse.EviDense.StorageMeasurementEntry.New
   nameWithType: StorageMeasurementEntry.StorageMeasurementEntry
   nameWithType.vb: StorageMeasurementEntry.New
-- uid: Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.Factors,Hse.EviDense.DeviceSettings)
-  name: ApplyResults(Factors, DeviceSettings?)
-  href: api/Hse.EviDense.StorageMeasurementEntry.html#Hse_EviDense_StorageMeasurementEntry_ApplyResults_Hse_EviDense_Factors_Hse_EviDense_DeviceSettings_
-  commentId: M:Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.Factors,Hse.EviDense.DeviceSettings)
-  name.vb: ApplyResults(Factors, DeviceSettings)
-  fullName: Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.Factors, Hse.EviDense.DeviceSettings?)
-  fullName.vb: Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.Factors, Hse.EviDense.DeviceSettings)
-  nameWithType: StorageMeasurementEntry.ApplyResults(Factors, DeviceSettings?)
-  nameWithType.vb: StorageMeasurementEntry.ApplyResults(Factors, DeviceSettings)
+- uid: Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.BlankCorrection,Hse.EviDense.DeviceSettings)
+  name: ApplyResults(BlankCorrection, DeviceSettings?)
+  href: api/Hse.EviDense.StorageMeasurementEntry.html#Hse_EviDense_StorageMeasurementEntry_ApplyResults_Hse_EviDense_BlankCorrection_Hse_EviDense_DeviceSettings_
+  commentId: M:Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.BlankCorrection,Hse.EviDense.DeviceSettings)
+  name.vb: ApplyResults(BlankCorrection, DeviceSettings)
+  fullName: Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.BlankCorrection, Hse.EviDense.DeviceSettings?)
+  fullName.vb: Hse.EviDense.StorageMeasurementEntry.ApplyResults(Hse.EviDense.BlankCorrection, Hse.EviDense.DeviceSettings)
+  nameWithType: StorageMeasurementEntry.ApplyResults(BlankCorrection, DeviceSettings?)
+  nameWithType.vb: StorageMeasurementEntry.ApplyResults(BlankCorrection, DeviceSettings)
 - uid: Hse.EviDense.StorageMeasurementEntry.ApplyResults*
   name: ApplyResults
   href: api/Hse.EviDense.StorageMeasurementEntry.html#Hse_EviDense_StorageMeasurementEntry_ApplyResults_
@@ -4088,3 +4662,54 @@ references:
   commentId: F:Hse.EviDense.USB.VID
   fullName: Hse.EviDense.USB.VID
   nameWithType: USB.VID
+- uid: Hse.EviDense.UnknownDeviceEvent
+  name: UnknownDeviceEvent
+  href: api/Hse.EviDense.UnknownDeviceEvent.html
+  commentId: T:Hse.EviDense.UnknownDeviceEvent
+  fullName: Hse.EviDense.UnknownDeviceEvent
+  nameWithType: UnknownDeviceEvent
+- uid: Hse.EviDense.UnknownDeviceEvent.#ctor(System.String,System.String,System.Collections.Generic.IEnumerable{System.String})
+  name: UnknownDeviceEvent(string, string?, IEnumerable<string>)
+  href: api/Hse.EviDense.UnknownDeviceEvent.html#Hse_EviDense_UnknownDeviceEvent__ctor_System_String_System_String_System_Collections_Generic_IEnumerable_System_String__
+  commentId: M:Hse.EviDense.UnknownDeviceEvent.#ctor(System.String,System.String,System.Collections.Generic.IEnumerable{System.String})
+  name.vb: New(String, String, IEnumerable(Of String))
+  fullName: Hse.EviDense.UnknownDeviceEvent.UnknownDeviceEvent(string, string?, System.Collections.Generic.IEnumerable<string>)
+  fullName.vb: Hse.EviDense.UnknownDeviceEvent.New(String, String, System.Collections.Generic.IEnumerable(Of String))
+  nameWithType: UnknownDeviceEvent.UnknownDeviceEvent(string, string?, IEnumerable<string>)
+  nameWithType.vb: UnknownDeviceEvent.New(String, String, IEnumerable(Of String))
+- uid: Hse.EviDense.UnknownDeviceEvent.#ctor*
+  name: UnknownDeviceEvent
+  href: api/Hse.EviDense.UnknownDeviceEvent.html#Hse_EviDense_UnknownDeviceEvent__ctor_
+  commentId: Overload:Hse.EviDense.UnknownDeviceEvent.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Hse.EviDense.UnknownDeviceEvent.UnknownDeviceEvent
+  fullName.vb: Hse.EviDense.UnknownDeviceEvent.New
+  nameWithType: UnknownDeviceEvent.UnknownDeviceEvent
+  nameWithType.vb: UnknownDeviceEvent.New
+- uid: Hse.EviDense.UnknownDeviceEvent.Type
+  name: Type
+  href: api/Hse.EviDense.UnknownDeviceEvent.html#Hse_EviDense_UnknownDeviceEvent_Type
+  commentId: P:Hse.EviDense.UnknownDeviceEvent.Type
+  fullName: Hse.EviDense.UnknownDeviceEvent.Type
+  nameWithType: UnknownDeviceEvent.Type
+- uid: Hse.EviDense.UnknownDeviceEvent.Type*
+  name: Type
+  href: api/Hse.EviDense.UnknownDeviceEvent.html#Hse_EviDense_UnknownDeviceEvent_Type_
+  commentId: Overload:Hse.EviDense.UnknownDeviceEvent.Type
+  isSpec: "True"
+  fullName: Hse.EviDense.UnknownDeviceEvent.Type
+  nameWithType: UnknownDeviceEvent.Type
+- uid: Hse.EviDense.UnknownDeviceEvent.Values
+  name: Values
+  href: api/Hse.EviDense.UnknownDeviceEvent.html#Hse_EviDense_UnknownDeviceEvent_Values
+  commentId: P:Hse.EviDense.UnknownDeviceEvent.Values
+  fullName: Hse.EviDense.UnknownDeviceEvent.Values
+  nameWithType: UnknownDeviceEvent.Values
+- uid: Hse.EviDense.UnknownDeviceEvent.Values*
+  name: Values
+  href: api/Hse.EviDense.UnknownDeviceEvent.html#Hse_EviDense_UnknownDeviceEvent_Values_
+  commentId: Overload:Hse.EviDense.UnknownDeviceEvent.Values
+  isSpec: "True"
+  fullName: Hse.EviDense.UnknownDeviceEvent.Values
+  nameWithType: UnknownDeviceEvent.Values

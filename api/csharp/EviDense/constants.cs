@@ -286,14 +286,14 @@ public class Dict
     public const string NR_OF_BLANKS = "nr_of_blanks";
 
     /// <summary>
-    /// JSON key 'factors'.
+    /// JSON key 'blank_correction'.
     /// </summary>
-    public const string FACTORS = "factors";
+    public const string BLANK_CORRECTION = "blank_correction";
 
     /// <summary>
-    /// JSON key 'f_a_buffer_blank'.
+    /// JSON key 'a_buffer_blank'.
     /// </summary>
-    public const string BUFFER_BLANK = "f_a_buffer_blank";
+    public const string BUFFER_BLANK = "a_buffer_blank";
 
     public const string BASELINE_230_REFERENCE = $"{BASELINE} {CH_230} {REFERENCE}";
     public const string BASELINE_230_SAMPLE = $"{BASELINE} {CH_230} {SAMPLE}";
@@ -392,6 +392,46 @@ public enum Index
     /// Index for center wavelength 340 nm LED in pm.
     /// </summary>
     LED340NM_CENTER_WAVE_LENGTH = 54,
+
+    /// <summary>
+    /// Number of baseline samples for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_BASELINE_SAMPLE_COUNT = 60,
+
+    /// <summary>
+    /// Cuvette insertion threshold in permille for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_INSERT_THRESHOLD_PERMILLE = 61,
+
+    /// <summary>
+    /// Cuvette removal threshold in permille for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_REMOVE_THRESHOLD_PERMILLE = 62,
+
+    /// <summary>
+    /// Minimum baseline tracking level in permille for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_BASELINE_TRACK_MIN_PERMILLE = 63,
+
+    /// <summary>
+    /// Maximum baseline tracking level in permille for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_BASELINE_TRACK_MAX_PERMILLE = 64,
+
+    /// <summary>
+    /// Signal-level tolerance in permille for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_SIGNAL_LEVEL_TOLERANCE_PERMILLE = 65,
+
+    /// <summary>
+    /// Number of consecutive matching samples required for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_PERSISTENCE_COUNT = 66,
+
+    /// <summary>
+    /// Number of samples used to verify the signal level for automatic measurement.
+    /// </summary>
+    AUTOMEASURE_SIGNAL_LEVEL_VERIFY_SAMPLE_COUNT = 67,
 
     /// <summary>
     /// Index for amplifier split ratio @ 230 nm.
@@ -618,6 +658,57 @@ public enum Index
     /// Index for 340 nm amplification reference channel.
     /// </summary>
     LEVELLING_LED340_AMPLIFICATIONREFERENCE = 183
+}
+
+/// <summary>
+/// Progress marker reported by the automatic measurement controller.
+/// </summary>
+public enum AutoMeasurementProgress
+{
+    /// <summary>Automatic measurement is disabled.</summary>
+    OFF = 0,
+
+    /// <summary>Automatic measurement is waiting for a cuvette.</summary>
+    ON = 1,
+
+    /// <summary>A cuvette insertion was detected.</summary>
+    CUVETTE_INSERTION_DETECTED = 2,
+
+    /// <summary>A measurement is being started.</summary>
+    START_MEASURING = 3,
+
+    /// <summary>The automatic measurement has completed.</summary>
+    DONE_MEASURING = 4,
+}
+
+/// <summary>
+/// Result of an automatic measurement.
+/// </summary>
+public enum AutoMeasurementResult
+{
+    /// <summary>No automatic measurement result is available.</summary>
+    UNDEFINED = 0,
+
+    /// <summary>The automatic measurement is still in progress.</summary>
+    IN_PROGRESS = 1,
+
+    /// <summary>The automatic measurement completed successfully.</summary>
+    SUCCESS = 2,
+
+    /// <summary>The overall timeout elapsed before a cuvette was measured.</summary>
+    TIMEOUT_OVERALL = 3,
+
+    /// <summary>The cuvette was removed while the device was waiting.</summary>
+    REMOVED_WHILE_WAITING = 4,
+
+    /// <summary>The automatic measurement was stopped explicitly or by another command.</summary>
+    STOPPED = 5,
+
+    /// <summary>The signal level verification failed.</summary>
+    SIGNAL_LEVEL_MISMATCH = 6,
+
+    /// <summary>The cuvette guide was not empty when automatic measurement started.</summary>
+    CUVETTE_GUIDE_IS_NOT_EMPTY = 7,
 }
 
 /// <summary>

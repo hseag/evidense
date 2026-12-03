@@ -266,6 +266,37 @@ Class Run
 
 
 
+  <a id="Hse_EviDense_Run_BlankCorrection_" data-uid="Hse.EviDense.Run.BlankCorrection*"></a>
+
+  <h3 id="Hse_EviDense_Run_BlankCorrection" data-uid="Hse.EviDense.Run.BlankCorrection">
+  BlankCorrection
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public BlankCorrection? BlankCorrection { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.BlankCorrection.html">BlankCorrection</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
   <a id="Hse_EviDense_Run_Count_" data-uid="Hse.EviDense.Run.Count*"></a>
 
   <h3 id="Hse_EviDense_Run_Count" data-uid="Hse.EviDense.Run.Count">
@@ -318,37 +349,6 @@ Class Run
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Hse.EviDense.Device.html">Device</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-  <a id="Hse_EviDense_Run_Factors_" data-uid="Hse.EviDense.Run.Factors*"></a>
-
-  <h3 id="Hse_EviDense_Run_Factors" data-uid="Hse.EviDense.Run.Factors">
-  Factors
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public Factors? Factors { get; }</code></pre>
-  </div>
-
-
-
-
-
-  <h4 class="section">Property Value</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="Hse.EviDense.Factors.html">Factors</a></dt>
     <dd></dd>
   </dl>
 
@@ -487,6 +487,220 @@ Class Run
 </h2>
 
 
+  <a id="Hse_EviDense_Run_AutoMeasureBaseline_" data-uid="Hse.EviDense.Run.AutoMeasureBaseline*"></a>
+
+  <h3 id="Hse_EviDense_Run_AutoMeasureBaseline" data-uid="Hse.EviDense.Run.AutoMeasureBaseline">
+  AutoMeasureBaseline()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Acquires the baseline required by automatic measurement.
+This does not start automatic measurement; call <a class="xref" href="Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasureStart_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Boolean_">AutoMeasureStart(int?, int?, bool)</a> afterwards.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasureBaseline()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Run_AutoMeasureStart_" data-uid="Hse.EviDense.Run.AutoMeasureStart*"></a>
+
+  <h3 id="Hse_EviDense_Run_AutoMeasureStart_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Boolean_" data-uid="Hse.EviDense.Run.AutoMeasureStart(System.Nullable{System.Int32},System.Nullable{System.Int32},System.Boolean)">
+  AutoMeasureStart(int?, int?, bool)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Starts automatic measurement.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasureStart(int? waitBeforeMeasurementMs = null, int? autoOffTimeoutMs = null, bool eventsEnabled = true)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>waitBeforeMeasurementMs</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>?</dt>
+    <dd></dd>
+    <dt><code>autoOffTimeoutMs</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>?</dt>
+    <dd></dd>
+    <dt><code>eventsEnabled</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Run_AutoMeasureStatus_" data-uid="Hse.EviDense.Run.AutoMeasureStatus*"></a>
+
+  <h3 id="Hse_EviDense_Run_AutoMeasureStatus" data-uid="Hse.EviDense.Run.AutoMeasureStatus">
+  AutoMeasureStatus()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the current automatic measurement status.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasureStatus()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Run_AutoMeasureStop_" data-uid="Hse.EviDense.Run.AutoMeasureStop*"></a>
+
+  <h3 id="Hse_EviDense_Run_AutoMeasureStop" data-uid="Hse.EviDense.Run.AutoMeasureStop">
+  AutoMeasureStop()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Stops automatic measurement.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasureStop()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Run_AutoMeasurementResult_" data-uid="Hse.EviDense.Run.AutoMeasurementResult*"></a>
+
+  <h3 id="Hse_EviDense_Run_AutoMeasurementResult_System_String_" data-uid="Hse.EviDense.Run.AutoMeasurementResult(System.String)">
+  AutoMeasurementResult(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Stores the measurements retained by a completed automatic measurement and returns the calculated results.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public List&lt;Results&gt; AutoMeasurementResult(string comment = &quot;&quot;)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>comment</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Hse.EviDense.Results.html">Results</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Run_AutoMeasurementWaitForCompletion_" data-uid="Hse.EviDense.Run.AutoMeasurementWaitForCompletion*"></a>
+
+  <h3 id="Hse_EviDense_Run_AutoMeasurementWaitForCompletion_System_Int32_" data-uid="Hse.EviDense.Run.AutoMeasurementWaitForCompletion(System.Int32)">
+  AutoMeasurementWaitForCompletion(int)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Waits until automatic measurement finishes or the timeout expires.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AutoMeasurementStatus AutoMeasurementWaitForCompletion(int timeoutMs = 60000)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>timeoutMs</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>Maximum time to wait in milliseconds.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Hse.EviDense.AutoMeasurementStatus.html">AutoMeasurementStatus</a></dt>
+    <dd><p>The last status reported by the device.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
   <a id="Hse_EviDense_Run_Dispose_" data-uid="Hse.EviDense.Run.Dispose*"></a>
 
   <h3 id="Hse_EviDense_Run_Dispose" data-uid="Hse.EviDense.Run.Dispose">
@@ -502,6 +716,39 @@ Class Run
     <pre><code class="lang-csharp hljs">public void Dispose()</code></pre>
   </div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Run_ExportAsBlankCorrectionProfile_" data-uid="Hse.EviDense.Run.ExportAsBlankCorrectionProfile*"></a>
+
+  <h3 id="Hse_EviDense_Run_ExportAsBlankCorrectionProfile_System_String_System_String_" data-uid="Hse.EviDense.Run.ExportAsBlankCorrectionProfile(System.String,System.String)">
+  ExportAsBlankCorrectionProfile(string, string?)
+  
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void ExportAsBlankCorrectionProfile(string filename, string? comment = null)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>filename</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+    <dt><code>comment</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
 
 
 
@@ -540,39 +787,6 @@ Class Run
 
 
 
-  <a id="Hse_EviDense_Run_ExportAsKit_" data-uid="Hse.EviDense.Run.ExportAsKit*"></a>
-
-  <h3 id="Hse_EviDense_Run_ExportAsKit_System_String_System_String_" data-uid="Hse.EviDense.Run.ExportAsKit(System.String,System.String)">
-  ExportAsKit(string, string?)
-  
-  </h3>
-
-  <div class="markdown level1 summary"></div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public void ExportAsKit(string filename, string? comment = null)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>filename</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-    <dt><code>comment</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-
   <a id="Hse_EviDense_Run_Finalize_" data-uid="Hse.EviDense.Run.Finalize*"></a>
 
   <h3 id="Hse_EviDense_Run_Finalize" data-uid="Hse.EviDense.Run.Finalize">
@@ -599,10 +813,10 @@ Class Run
 
 
 
-  <a id="Hse_EviDense_Run_ImportKit_" data-uid="Hse.EviDense.Run.ImportKit*"></a>
+  <a id="Hse_EviDense_Run_ImportBlankCorrectionProfile_" data-uid="Hse.EviDense.Run.ImportBlankCorrectionProfile*"></a>
 
-  <h3 id="Hse_EviDense_Run_ImportKit_System_String_" data-uid="Hse.EviDense.Run.ImportKit(System.String)">
-  ImportKit(string)
+  <h3 id="Hse_EviDense_Run_ImportBlankCorrectionProfile_System_String_" data-uid="Hse.EviDense.Run.ImportBlankCorrectionProfile(System.String)">
+  ImportBlankCorrectionProfile(string)
   
   </h3>
 
@@ -610,7 +824,7 @@ Class Run
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public void ImportKit(string filename)</code></pre>
+    <pre><code class="lang-csharp hljs">public void ImportBlankCorrectionProfile(string filename)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -619,6 +833,44 @@ Class Run
     <dd></dd>
   </dl>
 
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Hse_EviDense_Run_LastMeasurements_" data-uid="Hse.EviDense.Run.LastMeasurements*"></a>
+
+  <h3 id="Hse_EviDense_Run_LastMeasurements_System_String_" data-uid="Hse.EviDense.Run.LastMeasurements(System.String)">
+  LastMeasurements(string)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Backwards-compatible name for <a class="xref" href="Hse.EviDense.Run.html#Hse_EviDense_Run_AutoMeasurementResult_System_String_">AutoMeasurementResult(string)</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[Obsolete(&quot;Use AutoMeasurementResult instead.&quot;)]
+public List&lt;Results&gt; LastMeasurements(string comment = &quot;&quot;)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>comment</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Hse.EviDense.Results.html">Results</a>&gt;</dt>
+    <dd></dd>
+  </dl>
 
 
 
@@ -677,10 +929,15 @@ Class Run
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">protected void ReCalculate()</code></pre>
+    <pre><code class="lang-csharp hljs">protected List&lt;Results&gt; ReCalculate()</code></pre>
   </div>
 
 
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Hse.EviDense.Results.html">Results</a>&gt;</dt>
+    <dd></dd>
+  </dl>
 
 
 
@@ -803,7 +1060,7 @@ Class Run
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public void measure(string comment = &quot;&quot;)</code></pre>
+    <pre><code class="lang-csharp hljs">public List&lt;Results&gt; measure(string comment = &quot;&quot;)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
@@ -812,6 +1069,11 @@ Class Run
     <dd></dd>
   </dl>
 
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Hse.EviDense.Results.html">Results</a>&gt;</dt>
+    <dd></dd>
+  </dl>
 
 
 

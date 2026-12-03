@@ -105,7 +105,7 @@
             <span class="s2">"  python -m hse.evidense --device SN0010 checkempty</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"  python -m hse.evidense --device SN0010 run init 3</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"  python -m hse.evidense run measure </span><span class="se">\"</span><span class="s2">sample A</span><span class="se">\"\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense kit create kit.json"</span>
+            <span class="s2">"  python -m hse.evidense blank-correction-profile create profile.json"</span>
         <span class="p">),</span>
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
     <span class="p">)</span>
@@ -185,57 +185,57 @@
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">kit_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">"kit"</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"Create kit files from the active run"</span><span class="p">,</span>
+    <span class="n">profile_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+        <span class="s2">"blank-correction-profile"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Create blank correction profile files from the active run"</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"Create kit files from the active run state.</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"The command loads the persisted run state and exports its factors into a kit JSON file."</span>
+            <span class="s2">"Create blank correction profile files from the active run state.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"The command loads the persisted run state and exports its blank correction into a profile JSON file."</span>
         <span class="p">),</span>
         <span class="n">epilog</span><span class="o">=</span><span class="p">(</span>
             <span class="s2">"Examples:</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense kit create kit.json</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense kit create kit.json --comment </span><span class="se">\"</span><span class="s2">Batch A</span><span class="se">\"\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense kit create file1.json file2.json --comment </span><span class="se">\"</span><span class="s2">TODO</span><span class="se">\"\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense --device SN0010 kit create factors.json"</span>
+            <span class="s2">"  python -m hse.evidense blank-correction-profile create profile.json</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense blank-correction-profile create profile.json --comment </span><span class="se">\"</span><span class="s2">Batch A</span><span class="se">\"\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense blank-correction-profile create file1.json file2.json --comment </span><span class="se">\"</span><span class="s2">TODO</span><span class="se">\"\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense --device SN0010 blank-correction-profile create profile.json"</span>
         <span class="p">),</span>
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">kit_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+    <span class="n">profile_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"--working-dir"</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span>
         <span class="n">help</span><span class="o">=</span><span class="s2">"Working directory (default: .)"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">kit_subparsers</span> <span class="o">=</span> <span class="n">kit_parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">dest</span><span class="o">=</span><span class="s2">"kit_command"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">profile_subparsers</span> <span class="o">=</span> <span class="n">profile_parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">dest</span><span class="o">=</span><span class="s2">"profile_command"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="n">kit_create_parser</span> <span class="o">=</span> <span class="n">kit_subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+    <span class="n">profile_create_parser</span> <span class="o">=</span> <span class="n">profile_subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
         <span class="s2">"create"</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"Create a kit from the active run"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Create a blank correction profile from the active run"</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"Create a kit JSON file from the active run state.</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"With one file argument the command exports the current run factors into that kit file.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"Create a blank correction profile JSON file from the active run state.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"With one file argument the command exports the current run blank correction into that profile file.</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"With two file arguments a placeholder branch is used for later implementation."</span>
         <span class="p">),</span>
         <span class="n">epilog</span><span class="o">=</span><span class="p">(</span>
             <span class="s2">"Examples:</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense kit create kit.json</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense kit create kit.json --comment </span><span class="se">\"</span><span class="s2">Batch A</span><span class="se">\"\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense kit create file1.json file2.json --comment </span><span class="se">\"</span><span class="s2">TODO</span><span class="se">\"</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense blank-correction-profile create profile.json</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense blank-correction-profile create profile.json --comment </span><span class="se">\"</span><span class="s2">Batch A</span><span class="se">\"\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense blank-correction-profile create file1.json file2.json --comment </span><span class="se">\"</span><span class="s2">TODO</span><span class="se">\"</span><span class="s2">"</span>
         <span class="p">),</span>
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">kit_create_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+    <span class="n">profile_create_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"file1"</span><span class="p">,</span>
         <span class="n">help</span><span class="o">=</span><span class="s2">"Primary file argument"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">kit_create_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+    <span class="n">profile_create_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"file2"</span><span class="p">,</span>
         <span class="n">nargs</span><span class="o">=</span><span class="s2">"?"</span><span class="p">,</span>
         <span class="n">help</span><span class="o">=</span><span class="s2">"Optional secondary file argument"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">kit_create_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+    <span class="n">profile_create_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"--comment"</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"Optional kit comment"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Optional blank correction profile comment"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="n">run_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
@@ -250,7 +250,7 @@
             <span class="s2">"  python -m hse.evidense run init 3</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"  python -m hse.evidense run --working-dir .</span><span class="se">\\</span><span class="s2">data init 3</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"  python -m hse.evidense run measure </span><span class="se">\"</span><span class="s2">sample A</span><span class="se">\"\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense run addkit factors.json</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense run import-blank-correction-profile profile.json</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"  python -m hse.evidense run export"</span>
         <span class="p">),</span>
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
@@ -331,24 +331,54 @@
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">run_kit_parser</span> <span class="o">=</span> <span class="n">run_subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
-        <span class="s2">"addkit"</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"Import a kit into the active run"</span><span class="p">,</span>
+    <span class="n">run_profile_parser</span> <span class="o">=</span> <span class="n">run_subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+        <span class="s2">"import-blank-correction-profile"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Import a blank correction profile into the active run"</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"Import factors from a kit JSON file into the active run.</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"The active run state is loaded first and then updated with the imported kit."</span>
+            <span class="s2">"Import a blank correction profile JSON file into the active run.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"The active run state is loaded first and then updated with the imported profile."</span>
         <span class="p">),</span>
         <span class="n">epilog</span><span class="o">=</span><span class="p">(</span>
             <span class="s2">"Examples:</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense run addkit factors.json</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense run --working-dir .</span><span class="se">\\</span><span class="s2">data addkit kit.json</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="s2">"  python -m hse.evidense run --file run.json addkit .</span><span class="se">\\</span><span class="s2">kits</span><span class="se">\\</span><span class="s2">factors.json"</span>
+            <span class="s2">"  python -m hse.evidense run import-blank-correction-profile profile.json</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense run --working-dir .</span><span class="se">\\</span><span class="s2">data import-blank-correction-profile profile.json</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"  python -m hse.evidense run --file run.json import-blank-correction-profile .</span><span class="se">\\</span><span class="s2">profiles</span><span class="se">\\</span><span class="s2">profile.json"</span>
         <span class="p">),</span>
         <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">run_kit_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">"kit_file"</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"Kit JSON file"</span><span class="p">,</span>
+    <span class="n">run_profile_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"profile_file"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Blank correction profile JSON file"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">automeasure_parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+        <span class="s2">"automeasure"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Control automatic measurements for the active run"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"Control firmware-triggered automatic measurements for the active run.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="s2">"The run must be initialized before using this command."</span>
+        <span class="p">),</span>
+        <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">automeasure_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--working-dir"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Working directory (default: .)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">automeasure_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--file"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Data file"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">automeasure_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--timeout-ms"</span><span class="p">,</span>
+        <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="mi">60000</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Maximum wait time for the wait operation in milliseconds (default: 60000)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">automeasure_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"operation"</span><span class="p">,</span>
+        <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"baseline"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">,</span> <span class="s2">"wait"</span><span class="p">,</span> <span class="s2">"result"</span><span class="p">],</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Auto-measure operation"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">parser</span></div>
@@ -436,9 +466,9 @@
         <span class="p">)</span>
         <span class="k">return</span> <span class="mi">0</span>
 
-    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">run_command</span> <span class="o">==</span> <span class="s2">"addkit"</span><span class="p">:</span>
-        <span class="n">service</span><span class="o">.</span><span class="n">add_kit_to_run</span><span class="p">(</span>
-            <span class="n">args</span><span class="o">.</span><span class="n">kit_file</span><span class="p">,</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">run_command</span> <span class="o">==</span> <span class="s2">"import-blank-correction-profile"</span><span class="p">:</span>
+        <span class="n">service</span><span class="o">.</span><span class="n">add_blank_correction_profile_to_run</span><span class="p">(</span>
+            <span class="n">args</span><span class="o">.</span><span class="n">profile_file</span><span class="p">,</span>
             <span class="n">working_dir</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span>
             <span class="n">filename</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">file</span><span class="p">,</span>
             <span class="n">device</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
@@ -454,11 +484,11 @@
 
 
 
-<div class="viewcode-block" id="cmd_kit">
-<a class="viewcode-back" href="../../../hse.evidense.cli.html#hse.evidense.cli.cmd_kit">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">cmd_kit</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">kit_command</span> <span class="o">==</span> <span class="s2">"create"</span><span class="p">:</span>
-        <span class="n">service</span><span class="o">.</span><span class="n">create_kit</span><span class="p">(</span>
+<div class="viewcode-block" id="cmd_blank_correction_profile">
+<a class="viewcode-back" href="../../../hse.evidense.cli.html#hse.evidense.cli.cmd_blank_correction_profile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cmd_blank_correction_profile</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">profile_command</span> <span class="o">==</span> <span class="s2">"create"</span><span class="p">:</span>
+        <span class="n">service</span><span class="o">.</span><span class="n">create_blank_correction_profile</span><span class="p">(</span>
             <span class="n">working_dir</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span>
             <span class="n">device</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
             <span class="n">file1</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">file1</span><span class="p">,</span>
@@ -468,6 +498,44 @@
         <span class="k">return</span> <span class="mi">0</span>
 
     <span class="k">return</span> <span class="mi">1</span></div>
+
+
+
+<div class="viewcode-block" id="cmd_automeasure">
+<a class="viewcode-back" href="../../../hse.evidense.cli.html#hse.evidense.cli.cmd_automeasure">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cmd_automeasure</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+    <span class="n">operations</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"baseline"</span><span class="p">:</span> <span class="n">service</span><span class="o">.</span><span class="n">auto_measure_baseline</span><span class="p">,</span>
+        <span class="s2">"start"</span><span class="p">:</span> <span class="n">service</span><span class="o">.</span><span class="n">auto_measure_start</span><span class="p">,</span>
+        <span class="s2">"stop"</span><span class="p">:</span> <span class="n">service</span><span class="o">.</span><span class="n">auto_measure_stop</span><span class="p">,</span>
+        <span class="s2">"status"</span><span class="p">:</span> <span class="n">service</span><span class="o">.</span><span class="n">auto_measure_status</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">operation</span> <span class="o">==</span> <span class="s2">"result"</span><span class="p">:</span>
+        <span class="n">snapshot</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">auto_measurement_result</span><span class="p">(</span>
+            <span class="n">working_dir</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span>
+            <span class="n">filename</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">file</span><span class="p">,</span>
+            <span class="n">device</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">snapshot</span><span class="p">[</span><span class="s2">"results"</span><span class="p">],</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+        <span class="k">return</span> <span class="mi">0</span>
+
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">operation</span> <span class="o">==</span> <span class="s2">"wait"</span><span class="p">:</span>
+        <span class="n">snapshot</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">auto_measurement_wait_for_completion</span><span class="p">(</span>
+            <span class="n">working_dir</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span>
+            <span class="n">filename</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">file</span><span class="p">,</span>
+            <span class="n">device</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
+            <span class="n">timeout_ms</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">timeout_ms</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">snapshot</span><span class="p">[</span><span class="s2">"auto_measurement"</span><span class="p">],</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+        <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">snapshot</span><span class="p">[</span><span class="s2">"auto_measurement"</span><span class="p">][</span><span class="s2">"result"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"success"</span> <span class="k">else</span> <span class="mi">1</span>
+
+    <span class="n">snapshot</span> <span class="o">=</span> <span class="n">operations</span><span class="p">[</span><span class="n">args</span><span class="o">.</span><span class="n">operation</span><span class="p">](</span>
+        <span class="n">working_dir</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span>
+        <span class="n">filename</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">file</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">snapshot</span><span class="p">[</span><span class="s2">"auto_measurement"</span><span class="p">],</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="mi">0</span></div>
 
 
 
@@ -485,8 +553,10 @@
             <span class="k">return</span> <span class="n">cmd_selftest</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"checkempty"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">cmd_checkempty</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"kit"</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">cmd_kit</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"blank-correction-profile"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">cmd_blank_correction_profile</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s2">"automeasure"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">cmd_automeasure</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">cmd_run</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Error: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
@@ -550,7 +620,7 @@
       &#169;.
       
       |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
       &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
     </div>

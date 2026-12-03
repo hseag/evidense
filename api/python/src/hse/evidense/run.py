@@ -4,15 +4,16 @@
 import json
 import os
 import logging
+import time
 from enum import IntEnum
 
 from datetime import datetime
 
-from .constants import DictKeys
+from .constants import AutoMeasurementProgress, DictKeys
 from .device import Device
 from .devicesettings import DeviceSettings
-from .kit import Kit
-from .measurement import Factors, Measurement
+from .blank_correction_profile import BlankCorrectionProfile
+from .measurement import BlankCorrection, Measurement
 from .quadruple import Quadruple
 from .singlemeasurement import SingleMeasurement
 from .storage import StorageMeasurement
@@ -61,65 +62,76 @@ class Run:
             filename,
             self._safe_device_log_value(device),
             no_purity_ratio_260_280_correction,
-            add_device_info,
+            add_device_info
         )
-        self.nr_of_blanks  = nr_of_blanks
+        self.nr_of_blanks = nr_of_blanks
         self._owns_device = False
-        if device is not None:
-            if type(device) is str:
-                self.device     = Device(device)
-                self._owns_device = True
+        self.device = None
+        try:
+            if device is not None:
+                if type(device) is str:
+                    self.device = Device(device)
+                    self._owns_device = True
+                else:
+                    self.device = device
             else:
-                self.device     = device
-        else:
-            self.device     = Device()
-            self._owns_device = True
-        self._count         = 0
-        self._state         = self.State.BASELINE
-                
-        now = datetime.now()
-        if filename is not None:
-            self._filename  = filename
-        else:
-            self._filename  = "evidense-{}-{}.json".format(self.device.serial_number(), now.strftime("%Y_%m_%d_%H_%M_%S"))
-            
-        if path is not None:
-            self._filename = os.path.join(path, self._filename)
-            
-        self.storage        = StorageMeasurement()
-        self._factors       = None
-        self._baseline      = None
-        self._air           = None
-        self._sample        = None
+                self.device = Device()
+                self._owns_device = True
+            self._count = 0
+            self._state = self.State.BASELINE
 
-        if add_device_info:
-            self.storage.add_device_info(self.device)
-            self.storage.add_dict(DictKeys.PARAMETERS, self._parameters())
+            now = datetime.now()
+            if filename is not None:
+                self._filename = filename
+            else:
+                self._filename = "evidense-{}-{}.json".format(
+                    self.device.serial_number(), now.strftime("%Y_%m_%d_%H_%M_%S")
+                )
 
-        self._no_purity_ratio_260_280_correction = no_purity_ratio_260_280_correction
-        
-        if no_purity_ratio_260_280_correction == False:
-            self._device_settings = DeviceSettings.from_device(self.device)
-            self.storage.add_dict(DictKeys.ADJUSTMENTS, self._device_settings.to_json())
-        else:
-            self._device_settings = None
+            if path is not None:
+                self._filename = os.path.join(path, self._filename)
+
+            self.storage = StorageMeasurement()
+            self._blank_correction = None
+            self._baseline = None
+            self._air = None
+            self._sample = None
+
+            if add_device_info:
+                self.storage.add_device_info(self.device)
+                self.storage.add_dict(DictKeys.PARAMETERS, self._parameters())
+
+            self._no_purity_ratio_260_280_correction = no_purity_ratio_260_280_correction
+            if no_purity_ratio_260_280_correction == False:
+                self._device_settings = DeviceSettings.from_device(self.device)
+                self.storage.add_dict(DictKeys.ADJUSTMENTS, self._device_settings.to_json())
+            else:
+                self._device_settings = None
+        except BaseException:
+            # A context manager cannot call __exit__ when __init__ itself
+            # fails. Release a newly opened serial connection here instead.
+            try:
+                self.close()
+            except BaseException:
+                logger.exception("Run.__init__ cleanup failed")
+            raise
         logger.debug(
-            "Run.__init__ exit: filename=%r device=%r state=%s count=%s has_factors=%s add_device_info=%s",
+            "Run.__init__ exit: filename=%r device=%r state=%s count=%s has_blank_correction=%s add_device_info=%s",
             self._filename,
             self._safe_device_log_value(self.device),
             self._state,
             self._count,
-            self._factors is not None,
-            add_device_info,
+            self._blank_correction is not None,
+            add_device_info
         )
 
     def _parameters(self):
         ret = {}
         ret[DictKeys.NR_OF_BLANKS] = self.nr_of_blanks
-        if self._factors:
-            ret[DictKeys.FACTORS] = self._factors.to_json()
+        if self._blank_correction:
+            ret[DictKeys.BLANK_CORRECTION] = self._blank_correction.to_json()
         else:
-            ret[DictKeys.FACTORS] = None
+            ret[DictKeys.BLANK_CORRECTION] = None
         return ret
     
     def __repr__(self):
@@ -176,10 +188,10 @@ class Run:
         run._baseline  = Run._measurement_from_json(state.get("baseline"))
         run._air       = Run._measurement_from_json(state.get("air"))
         run._sample    = Run._measurement_from_json(state.get("sample"))
-        if "factors" in state and state["factors"] is not None:
-            run._factors = Factors.from_json(state["factors"])
+        if "blank_correction" in state and state["blank_correction"] is not None:
+            run._blank_correction = BlankCorrection.from_json(state["blank_correction"])
         else:
-            run._factors = None
+            run._blank_correction = None
         if measurement_filename is not None and os.path.isfile(measurement_filename):
             run.storage = StorageMeasurement(measurement_filename)
         else:
@@ -187,12 +199,12 @@ class Run:
 
         run.re_calculate()
         logger.debug(
-            "Run.load_state exit: resolved_filename=%r measurement_filename=%r state=%s count=%s has_factors=%s storage_len=%s",
+            "Run.load_state exit: resolved_filename=%r measurement_filename=%r state=%s count=%s has_blank_correction=%s storage_len=%s",
             filename,
             measurement_filename,
             run._state,
             run._count,
-            run._factors is not None,
+            run._blank_correction is not None,
             len(run.storage),
         )
         return run
@@ -200,18 +212,18 @@ class Run:
     def save_state(self, filename = None):
         """Persist the current run state and measurement storage."""
         logger.debug(
-            "Run.save_state entry: filename=%r state=%s count=%s measurement_filename=%r has_factors=%s",
+            "Run.save_state entry: filename=%r state=%s count=%s measurement_filename=%r has_blank_correction=%s",
             filename,
             self._state,
             self._count,
             self._filename,
-            self._factors is not None,
+            self._blank_correction is not None,
         )
         filename = self._resolve_state_filename(self.device, filename)
-        if self._factors is not None:
-            factors = self._factors.to_json()
+        if self._blank_correction is not None:
+            blank_correction = self._blank_correction.to_json()
         else:
-            factors = None
+            blank_correction = None
         state = {
             "filename": self._filename,
             "nr_of_blanks": self.nr_of_blanks,
@@ -221,7 +233,7 @@ class Run:
             "baseline": self._measurement_to_json(self._baseline),
             "air": self._measurement_to_json(self._air),
             "sample": self._measurement_to_json(self._sample),
-            "factors": factors,
+            "blank_correction": blank_correction,
             "no_purity_ratio_260_280_correction" : self._no_purity_ratio_260_280_correction
         }
 
@@ -239,34 +251,37 @@ class Run:
     def re_calculate(self):        
         """Recalculate factors and missing results from the current storage."""
         logger.debug(
-            "Run.re_calculate entry: nr_of_blanks=%s storage_len=%s has_factors=%s",
+            "Run.re_calculate entry: nr_of_blanks=%s storage_len=%s has_blank_correction=%s",
             self.nr_of_blanks,
             len(self.storage),
-            self._factors is not None,
+            self._blank_correction is not None,
         )
-        if self._factors is None and len(self.storage) >= self.nr_of_blanks and self.nr_of_blanks > 0:
-            factors          = Factors()
+        if self._blank_correction is None and len(self.storage) >= self.nr_of_blanks and self.nr_of_blanks > 0:
+            blank_correction = BlankCorrection()
             count            = 0.0
             one              = 1.0
-            a_buffer_blank   = Quadruple(0.0)
-            f                = Quadruple(0.0)
         
             for measurement in self.storage.measurements()[0:self.nr_of_blanks:]:
-                factors          = factors + measurement.factors()
+                blank_correction = blank_correction + measurement.blank_correction()
                 count            = count + one
     
-            self._factors        = factors / count
+            self._blank_correction = blank_correction / count
             self.storage.add_dict(DictKeys.PARAMETERS, self._parameters())
             
-        if self._factors is not None:
+        new_results = []
+        if self._blank_correction is not None:
             for entry in self.storage:
                 if not entry.has_results():
-                    entry.apply_results(factors = self._factors, device_settings = self._device_settings)
+                    new_results.append(entry.apply_results(
+                        blank_correction=self._blank_correction,
+                        device_settings=self._device_settings,
+                    ))
         logger.debug(
-            "Run.re_calculate exit: has_factors=%s storage_len=%s",
-            self._factors is not None,
+            "Run.re_calculate exit: has_blank_correction=%s storage_len=%s",
+            self._blank_correction is not None,
             len(self.storage),
         )
+        return new_results
 
     def measure(self, comment = None):
         """Execute the next run step.
@@ -284,28 +299,32 @@ class Run:
         )
         if self._state == self.State.BASELINE:
             self._baseline = self.device.baseline()
-            self._state = self.State.AIR                        
+            self._state = self.State.AIR
         elif self._state == self.State.AIR:
             self._air = self.device.measure()
             self._state = self.State.SAMPLE
         elif self._state == self.State.SAMPLE:
             self._sample = self.device.measure()
-            measurement = Measurement(self._baseline, self._air, self._sample)
+            measurement = Measurement(
+                self._baseline,
+                self._air,
+                self._sample,
+            )
             self._state = self.State.BASELINE
             
             self.storage.append(measurement, comment, logging = self.device.logging())
-
-        self.re_calculate()
+        results = self.re_calculate()
         self.storage.save(self._filename)
         self._count = self._count + 1
         logger.debug(
-            "Run.measure exit: next_state=%s count=%s storage_len=%s has_factors=%s",
+            "Run.measure exit: next_state=%s count=%s storage_len=%s has_blank_correction=%s",
             self._state,
             self._count,
             len(self.storage),
-            self._factors is not None,
+            self._blank_correction is not None,
         )
-    
+        return results
+
     def check_empty(self) -> bool:
         """Return ``True`` if the cuvette holder is empty."""
         logger.debug("Run.check_empty entry")
@@ -319,39 +338,102 @@ class Run:
         self.storage.export_as_csv(self._filename)
         logger.debug("Run.export_as_csv exit: measurement_filename=%r", self._filename)
         
-    def export_as_kit(self, filename, comment = None):
-        """Export the current factors as a kit JSON file."""
+    def export_as_blank_correction_profile(self, filename, comment = None):
+        """Export the current blank correction as a profile JSON file."""
         logger.debug(
-            "Run.export_as_kit entry: filename=%r comment=%r has_factors=%s",
+            "Run.export_as_blank_correction_profile entry: filename=%r comment=%r has_blank_correction=%s",
             filename,
             comment,
-            self._factors is not None,
+            self._blank_correction is not None,
         )
-        kit = Kit(self._factors, comment)
-        kit.save(filename)
-        logger.debug("Run.export_as_kit exit: filename=%r", filename)
+        profile = BlankCorrectionProfile(self._blank_correction, comment)
+        profile.save(filename)
+        logger.debug("Run.export_as_blank_correction_profile exit: filename=%r", filename)
         
-    def import_kit(self, filename):
-        """Import factors from a kit JSON file."""
-        logger.debug("Run.import_kit entry: filename=%r", filename)
-        kit = Kit.load(filename)
-        self.import_kit_content(kit.to_json())
+    def import_blank_correction_profile(self, filename):
+        """Import a blank correction profile from a JSON file."""
+        logger.debug("Run.import_blank_correction_profile entry: filename=%r", filename)
+        profile = BlankCorrectionProfile.load(filename)
+        self.import_blank_correction_profile_content(profile.to_json())
         logger.debug(
-            "Run.import_kit exit: filename=%r has_factors=%s measurement_filename=%r",
+            "Run.import_blank_correction_profile exit: filename=%r has_blank_correction=%s measurement_filename=%r",
             filename,
-            self._factors is not None,
+            self._blank_correction is not None,
             self._filename,
         )
 
-    def import_kit_content(self, node):
-        """Import factors from an in-memory kit JSON dictionary."""
-        logger.debug("Run.import_kit_content entry")
-        kit = Kit.from_json(node)
-        self._factors = kit.factors
+    def import_blank_correction_profile_content(self, node):
+        """Import an in-memory blank correction profile JSON dictionary."""
+        logger.debug("Run.import_blank_correction_profile_content entry")
+        profile = BlankCorrectionProfile.from_json(node)
+        self._blank_correction = profile.blank_correction
         self.storage.add_dict(DictKeys.PARAMETERS, self._parameters())
         self.storage.save(self._filename)
         logger.debug(
-            "Run.import_kit_content exit: has_factors=%s measurement_filename=%r",
-            self._factors is not None,
+            "Run.import_blank_correction_profile_content exit: has_blank_correction=%s measurement_filename=%r",
+            self._blank_correction is not None,
             self._filename,
         )
+
+    def auto_measure_baseline(self):
+        """Acquire the baseline required for automatic measurement."""
+        logger.debug("Run.auto_measure_baseline entry: measurement_filename=%r", self._filename)
+        self.device.baseline()
+        logger.debug("Run.auto_measure_baseline exit: measurement_filename=%r", self._filename)
+        return self.device.auto_measure_status()
+
+    def auto_measure_start(self, wait_before_measurement_ms=None, auto_off_timeout_ms=None, events_enabled=True):
+        """Start automatic measurement."""
+        return self.device.auto_measure_start(
+            wait_before_measurement_ms=wait_before_measurement_ms,
+            auto_off_timeout_ms=auto_off_timeout_ms,
+            events_enabled=events_enabled,
+        )
+
+    def auto_measure_stop(self):
+        """Stop the automatic measurement sequence."""
+        return self.device.auto_measure_stop()
+
+    def auto_measure_status(self):
+        """Return the current automatic measurement firmware status."""
+        return self.device.auto_measure_status()
+        
+    def auto_measurement_result(self, comment = None):
+        """Store retained values and return the newly calculated result or None."""
+        last_measurements = self.device.last_measurements()
+        if len(last_measurements) == 3:
+            self._sample, self._air, self._baseline = last_measurements
+        else:
+            raise ValueError("Expected three stored measurements, got {}".format(len(last_measurements)))
+            
+        measurement = Measurement(
+            self._baseline,
+            self._air,
+            self._sample,
+            comment,
+        )
+        self.storage.append(measurement, comment, logging = self.device.logging())
+
+        results = self.re_calculate()
+        self.storage.save(self._filename)
+        self._count = self._count + 1
+        logger.debug(
+            "Run.auto_measurement_result exit: count=%s storage_len=%s has_blank_correction=%s result=%s",
+            self._count,
+            len(self.storage),
+            self._blank_correction is not None,
+            results
+        )
+        return results
+    
+    def auto_measurement_wait_for_completion(self, timeout_ms=60000):
+        """Wait for automatic measurement completion and return its final status."""
+        if timeout_ms < 0:
+            raise ValueError("timeout_ms must not be negative")
+
+        deadline = time.monotonic() + timeout_ms / 1000.0
+        status = self.auto_measure_status()
+        while status.progress != AutoMeasurementProgress.OFF and time.monotonic() < deadline:
+            time.sleep(0.05)
+            status = self.auto_measure_status()
+        return status

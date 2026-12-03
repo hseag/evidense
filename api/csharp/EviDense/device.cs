@@ -3,16 +3,19 @@
 
 using Hse.EviDense;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Ports;
+using System.Linq;
 using System.Management;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 namespace Hse.EviDense;
 
@@ -47,6 +50,86 @@ public class AdcResult(int sampleValue, int referenceValue, int vref, int curren
     /// LED current in uA.
     /// </summary>
     public int Current { get; set; } = current;
+}
+
+/// <summary>
+/// Current progress marker and result reported by the automatic measurement command.
+/// </summary>
+public class AutoMeasurementStatus(int progress, int result)
+{
+    /// <summary>Current automatic measurement progress marker.</summary>
+    public AutoMeasurementProgress Progress { get; } = (AutoMeasurementProgress)progress;
+
+    /// <summary>Current or final automatic measurement result.</summary>
+    public AutoMeasurementResult Result { get; } = (AutoMeasurementResult)result;
+
+    /// <summary>Creates a JSON representation suitable for command-line output.</summary>
+    public JsonNode ToJson()
+    {
+        return new JsonObject
+        {
+            ["progress"] = Progress.ToString().ToLowerInvariant(),
+            ["progress_code"] = (int)Progress,
+            ["result"] = Result.ToString().ToLowerInvariant(),
+            ["result_code"] = (int)Result,
+        };
+    }
+}
+
+/// <summary>Base type for an asynchronous event sent by the device.</summary>
+public abstract class DeviceEvent(string raw)
+{
+    /// <summary>Original protocol line including the leading colon.</summary>
+    public string Raw { get; } = raw;
+
+    /// <summary>Creates the appropriate event type from a parsed protocol line.</summary>
+    public static DeviceEvent FromProtocol(string raw, string[] parts)
+    {
+        if (parts.Length == 6 && parts[1] == "A" &&
+            int.TryParse(parts[2], out int sample) && int.TryParse(parts[3], out int reference) &&
+            int.TryParse(parts[4], out int vref) && int.TryParse(parts[5], out int current))
+        {
+            return new RawMeasurementEvent(raw, sample, reference, vref, current);
+        }
+        if (parts.Length == 4 && parts[1] == "U" &&
+            int.TryParse(parts[2], out int state) && int.TryParse(parts[3], out int result))
+        {
+            return new AutoMeasurementEvent(raw, state, result);
+        }
+
+        return new UnknownDeviceEvent(raw, parts.Length > 1 ? parts[1] : null, parts.Skip(2));
+    }
+}
+
+/// <summary>Raw voltage and LED-current data received in a <c>* A</c> event.</summary>
+public sealed class RawMeasurementEvent(string raw, int sampleValue, int referenceValue, int vref, int current) : DeviceEvent(raw)
+{
+    /// <summary>Sample detector voltage in uV.</summary>
+    public int SampleValue { get; } = sampleValue;
+    /// <summary>Reference detector voltage in uV.</summary>
+    public int ReferenceValue { get; } = referenceValue;
+    /// <summary>Internal reference voltage in uV.</summary>
+    public int Vref { get; } = vref;
+    /// <summary>LED current in uA.</summary>
+    public int Current { get; } = current;
+}
+
+/// <summary>Automatic measurement progress update received in a <c>* U</c> event.</summary>
+public sealed class AutoMeasurementEvent(string raw, int progress, int result) : DeviceEvent(raw)
+{
+    /// <summary>Current automatic measurement progress marker.</summary>
+    public AutoMeasurementProgress Progress { get; } = (AutoMeasurementProgress)progress;
+    /// <summary>Current or final automatic measurement result.</summary>
+    public AutoMeasurementResult Result { get; } = (AutoMeasurementResult)result;
+}
+
+/// <summary>An event whose protocol type is not modelled by this library.</summary>
+public sealed class UnknownDeviceEvent(string raw, string? type, IEnumerable<string> values) : DeviceEvent(raw)
+{
+    /// <summary>Event type identifier, if present.</summary>
+    public string? Type { get; } = type;
+    /// <summary>Event values after the type identifier.</summary>
+    public IReadOnlyList<string> Values { get; } = values.ToArray();
 }
 
 /// <summary>
@@ -299,20 +382,49 @@ public class SelfTestResult(int result)
 /// </summary>
 public class Device : IDisposable
 {
-    private readonly SerialPort ? serialPort_;
+    private SerialPort? serialPort_;
+    private TcpClient? simulationClient_;
+    private StreamReader? simulationReader_;
+    private StreamWriter? simulationWriter_;
     private string serialNumber_ = "?";
     private string firmwareVersion_ = "?";
     private readonly bool isSimulation_;
+    private readonly object commandLock_ = new();
+    private readonly BlockingCollection<object> responseQueue_ = new();
+    private readonly BlockingCollection<DeviceEvent> eventQueue_ = new();
+    private Thread? readerThread_;
+    private volatile bool readerStop_;
+    private bool disposed_;
 
     /// <summary>
     /// Releases all resources used by the <see cref="Device"/>.
     /// </summary>
     public void Dispose()
     {
-        if (serialPort_ != null && serialPort_.IsOpen)
-            serialPort_.Close();
+        if (disposed_)
+        {
+            return;
+        }
+        disposed_ = true;
 
+        StopReader();
+        if (isSimulation_)
+        {
+            simulationClient_?.Close();
+        }
+        else if (serialPort_ != null && serialPort_.IsOpen)
+        {
+            serialPort_.Close();
+        }
+        JoinReader();
+        simulationReader_?.Dispose();
+        simulationWriter_?.Dispose();
+        simulationClient_?.Dispose();
         serialPort_?.Dispose();
+        serialPort_ = null;
+        responseQueue_.CompleteAdding();
+        eventQueue_.CompleteAdding();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -351,6 +463,7 @@ public class Device : IDisposable
             serialPort_.Open();
             serialPort_.DiscardInBuffer();
             serialPort_.DiscardOutBuffer();
+            StartReader();
 
             try
             {
@@ -439,66 +552,58 @@ public class Device : IDisposable
     /// </remarks>
     public string[] Command(string tx)
     {
-        tx = $":{tx}";
-        string? rx;
-        if (isSimulation_)
+        lock (commandLock_)
         {
-            rx = XferSocket(tx);
-        }
-        else
-        {
-            rx = XferSerial(tx);
-        }
-
-        if (string.IsNullOrEmpty(rx))
-            throw new Exception("No response within time!");
-
-        if (!rx.StartsWith(':'))
-            throw new Exception($"Response did not start with ':' {rx}");
-
-        string[] parts = Split(rx[1..]);
-
-        if (parts[0] == "E")
-        {
-            if (parts.Length >= 2)
-                if (int.TryParse(parts[1], out int errorCode))
-                    throw new Exception($"Response of TX:{tx} has an error: {ErrorToText(errorCode)}");
-                else
-                    throw new Exception($"Response of TX:{tx} has an unknown error: {rx}");
-        }
-        else
-        {
-            if (tx[1..].Split()[0] != parts[0])
+            string[] parts;
+            try
             {
-                throw new Exception($"Response for sent command '{tx}' does not start with same command: '{rx}'");
+                if (disposed_)
+                {
+                    throw new ObjectDisposedException(nameof(Device));
+                }
+                string protocolCommand = $":{tx}";
+                parts = isSimulation_
+                    ? ReadSocketResponse(protocolCommand)
+                    : ReadSerialResponse(protocolCommand);
             }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+            return ValidateResponse(tx, parts);
         }
-
-        return parts;
     }
 
     /// <summary>
-    /// Transmits a single command over TCP loopback to a simulator and returns the first response line.
+    /// Transmits a command over the persistent TCP connection to the simulator and waits for its response.
     /// </summary>
     /// <param name="tx">Command with leading ':' (as prepared by <see cref="Command(string)"/>).</param>
     /// <returns>The raw response line, or <c>null</c> if the connection is closed.</returns>
-    private static string? XferSocket(string tx)
+    private string[] ReadSocketResponse(string tx)
     {
-        using var client = new TcpClient();
-        client.Connect("127.0.0.1", 5000);
+        EnsureSimulationConnection();
+        if (simulationWriter_ == null)
+        {
+            throw new Exception("Simulator connection is not initialized!");
+        }
+        simulationWriter_.WriteLine(tx);
+        return TakeResponse();
+    }
 
-        using NetworkStream stream = client.GetStream();
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        using var writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
+    private void EnsureSimulationConnection()
+    {
+        if (simulationClient_?.Connected == true)
+        {
+            return;
+        }
 
-        var outBytes = Encoding.UTF8.GetBytes(":" + tx + "\n");
-        writer.WriteLineAsync(tx);
-
-        var ret = reader.ReadLine();
-
-        client.Close();
-
-        return ret;
+        simulationClient_ = new TcpClient();
+        simulationClient_.Connect("127.0.0.1", 5000);
+        NetworkStream stream = simulationClient_.GetStream();
+        simulationReader_ = new StreamReader(stream, Encoding.UTF8);
+        simulationWriter_ = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
+        StartReader();
     }
 
     /// <summary>
@@ -507,18 +612,153 @@ public class Device : IDisposable
     /// <param name="tx">Command with leading ':' (as prepared by <see cref="Command(string)"/>).</param>
     /// <returns>The raw response line from the device.</returns>
     /// <exception cref="InvalidOperationException">If the serial port is not initialized.</exception>
-    private string? XferSerial(string tx)
+    private string[] ReadSerialResponse(string tx)
     {
         if (serialPort_ == null)
         {
             throw new Exception("SerialPort cant be null!");
         }
-        serialPort_.DiscardInBuffer();
-        serialPort_.DiscardOutBuffer();
-
         serialPort_.WriteLine(tx);
+        return TakeResponse();
+    }
 
-        return serialPort_.ReadLine();
+    private string[] TakeResponse()
+    {
+        if (!responseQueue_.TryTake(out object? response, 30000))
+        {
+            throw new Exception("No response within time!");
+        }
+        if (response is Exception exception)
+        {
+            throw exception;
+        }
+        return (string[])response;
+    }
+
+    private static string[] ParseProtocolLine(string line)
+    {
+        if (!line.StartsWith(':'))
+        {
+            throw new Exception($"Response did not start with ':' {line}");
+        }
+        string[] parts = Split(line[1..]);
+        if (parts.Length == 0)
+        {
+            throw new Exception("Empty response received!");
+        }
+        return parts;
+    }
+
+    private string[] ValidateResponse(string tx, string[] parts)
+    {
+        if (parts[0] == "E")
+        {
+            if (parts.Length >= 2 && int.TryParse(parts[1], out int errorCode))
+            {
+                throw new Exception($"Response of TX::{tx} has an error: {ErrorToText(errorCode)}");
+            }
+            throw new Exception($"Response of TX::{tx} has an unknown error: {string.Join(" ", parts)}");
+        }
+        if (tx.Split()[0] != parts[0])
+        {
+            throw new Exception($"Response for sent command ':{tx}' does not start with same command: ':{string.Join(" ", parts)}'");
+        }
+        return parts;
+    }
+
+    private void StartReader()
+    {
+        if (readerThread_?.IsAlive == true)
+        {
+            return;
+        }
+        readerStop_ = false;
+        readerThread_ = new Thread(ReaderLoop) { IsBackground = true, Name = "eviDense reader" };
+        readerThread_.Start();
+    }
+
+    private void StopReader()
+    {
+        readerStop_ = true;
+    }
+
+    private void JoinReader()
+    {
+        if (readerThread_ != null && readerThread_ != Thread.CurrentThread)
+        {
+            readerThread_.Join(2000);
+        }
+        readerThread_ = null;
+    }
+
+    private void ReaderLoop()
+    {
+        if (isSimulation_ && simulationReader_ == null)
+        {
+            return;
+        }
+        if (!isSimulation_ && serialPort_ == null)
+        {
+            return;
+        }
+        while (!readerStop_)
+        {
+            try
+            {
+                string? line = isSimulation_ ? simulationReader_!.ReadLine() : serialPort_!.ReadLine();
+                if (string.IsNullOrEmpty(line))
+                {
+                    throw new Exception("Device connection was closed!");
+                }
+                string[] parts = ParseProtocolLine(line);
+                if (parts[0] == "*")
+                {
+                    eventQueue_.Add(DeviceEvent.FromProtocol(line, parts));
+                }
+                else
+                {
+                    responseQueue_.Add(parts);
+                }
+            }
+            catch (TimeoutException)
+            {
+                // A finite read timeout lets Dispose stop this thread predictably.
+            }
+            catch (Exception exception)
+            {
+                if (!readerStop_ && !responseQueue_.IsAddingCompleted)
+                {
+                    responseQueue_.Add(exception);
+                }
+                return;
+            }
+        }
+    }
+
+    private void ClearResponses()
+    {
+        while (responseQueue_.TryTake(out _))
+        {
+        }
+    }
+
+    /// <summary>Waits for the next asynchronous device event.</summary>
+    /// <param name="timeoutMs">Maximum wait in milliseconds; use <see cref="Timeout.Infinite"/> to wait indefinitely.</param>
+    /// <returns>The next event, or <c>null</c> when the timeout expires.</returns>
+    public DeviceEvent? NextEvent(int timeoutMs = Timeout.Infinite)
+    {
+        return eventQueue_.TryTake(out DeviceEvent? deviceEvent, timeoutMs) ? deviceEvent : null;
+    }
+
+    /// <summary>Returns all asynchronous events received since the previous call.</summary>
+    public List<DeviceEvent> PollEvents()
+    {
+        List<DeviceEvent> events = [];
+        while (eventQueue_.TryTake(out DeviceEvent? deviceEvent))
+        {
+            events.Add(deviceEvent);
+        }
+        return events;
     }
 
     private static string ErrorToText(int error)
@@ -762,9 +1002,9 @@ public class Device : IDisposable
     /// <exception cref="IndexOutOfRangeException">
     /// Thrown if the device response does not contain the expected number of values.
     /// </exception>
-    public SingleMeasurement Measure()
+    public SingleMeasurement Measure(int last = -1)
     {
-        string command = "M";
+        string command = last < 0 ? "M" : $"M {last}";
 
         string[] response = Command(command);
         return new SingleMeasurement(
@@ -773,6 +1013,66 @@ public class Device : IDisposable
             new Channel(int.Parse(response[5]), int.Parse(response[6])),
             new Channel(int.Parse(response[7]), int.Parse(response[8]))
         );
+    }
+
+    /// <summary>Returns the measurements retained by the device measurement history.</summary>
+    public List<SingleMeasurement> LastMeasurements()
+    {
+        int count = Get<int>(Index.LAST_MEASUREMENT_COUNT);
+        List<SingleMeasurement> measurements = new();
+        for (int index = 0; index < count; index++)
+        {
+            measurements.Add(Measure(index));
+        }
+        return measurements;
+    }
+
+    private static AutoMeasurementStatus ParseAutoMeasurementStatus(string[] response)
+    {
+        if (response.Length != 3 || response[0] != "U")
+        {
+            throw new InvalidOperationException("Invalid response to automatic measurement command");
+        }
+
+        return new AutoMeasurementStatus(int.Parse(response[1]), int.Parse(response[2]));
+    }
+
+    /// <summary>
+    /// Starts automatic measurement.
+    /// </summary>
+    /// <param name="waitBeforeMeasurementMs">Optional delay between insertion detection and measurement in milliseconds.</param>
+    /// <param name="autoOffTimeoutMs">Optional overall timeout in milliseconds. This must be supplied together with <paramref name="waitBeforeMeasurementMs"/>.</param>
+    /// <param name="eventsEnabled">Whether the device emits asynchronous <c>* U</c> progress events.</param>
+    /// <returns>The state reported by the device.</returns>
+    public AutoMeasurementStatus AutoMeasureStart(int? waitBeforeMeasurementMs = null, int? autoOffTimeoutMs = null, bool eventsEnabled = true)
+    {
+        if ((waitBeforeMeasurementMs is null) != (autoOffTimeoutMs is null))
+        {
+            throw new ArgumentException("Both automatic measurement timing parameters must be supplied together");
+        }
+        if (waitBeforeMeasurementMs < 0 || autoOffTimeoutMs < 0)
+        {
+            throw new ArgumentOutOfRangeException("Automatic measurement timing parameters must not be negative");
+        }
+
+        int effectiveWaitBeforeMeasurementMs = waitBeforeMeasurementMs ?? 2000;
+        int effectiveAutoOffTimeoutMs = autoOffTimeoutMs ?? 60000;
+        string command = $"U 1 {effectiveWaitBeforeMeasurementMs} {effectiveAutoOffTimeoutMs} {(eventsEnabled ? 1 : 0)}";
+        return ParseAutoMeasurementStatus(Command(command));
+    }
+
+    /// <summary>Stops automatic measurement.</summary>
+    /// <returns>The state reported by the device.</returns>
+    public AutoMeasurementStatus AutoMeasureStop()
+    {
+        return ParseAutoMeasurementStatus(Command("U 0"));
+    }
+
+    /// <summary>Reads the current automatic measurement state.</summary>
+    /// <returns>The state reported by the device.</returns>
+    public AutoMeasurementStatus AutoMeasureStatus()
+    {
+        return ParseAutoMeasurementStatus(Command("U"));
     }
 
     /// <summary>
@@ -931,7 +1231,10 @@ public class Device : IDisposable
 
         rebooting?.Invoke(true);
         Reboot();
+        StopReader();
         serialPort_?.Close();
+        JoinReader();
+        ClearResponses();
 
         Stopwatch stopWatchDelay = new();
         stopWatchDelay.Start();
@@ -958,6 +1261,7 @@ public class Device : IDisposable
             serialPort_.Open();
             serialPort_.DiscardInBuffer();
             serialPort_.DiscardOutBuffer();
+            StartReader();
         }
 
         rebooting?.Invoke(false);
